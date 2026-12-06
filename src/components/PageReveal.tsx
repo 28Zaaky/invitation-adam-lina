@@ -13,7 +13,7 @@ type RevealState = { play: boolean; instant: boolean };
  * Les délais et durées écrits dans les pages sont multipliés par ces facteurs :
  * baisser les valeurs accélère tout, les monter ralentit tout.
  */
-export const PACE = { delay: 0.35, duration: 0.55 };
+export const PACE = { delay: 0.45, duration: 1.15 };
 
 const RevealContext = createContext<RevealState>({ play: true, instant: true });
 
@@ -32,7 +32,8 @@ export function useReveal() {
     state: shown ? "shown" : "hidden",
     initial: instant ? false : ("hidden" as const),
     /** Transition au rythme global ; `ease` facultatif. */
-    transition: (delay = 0, duration = 0.9, ease: Transition["ease"] = [0.22, 1, 0.36, 1]): Transition =>
+    // courbe douce : départ progressif, arrivée posée (pas d'apparition sèche)
+    transition: (delay = 0, duration = 0.9, ease: Transition["ease"] = [0.35, 0.05, 0.2, 1]): Transition =>
       instant
         ? { duration: 0 }
         : {
@@ -52,7 +53,7 @@ type FadeProps = {
 };
 
 /** Apparition douce (opacité + léger déplacement). */
-export function Fade({ children, delay = 0, y = 8, className, as = "div" }: FadeProps) {
+export function Fade({ children, delay = 0, y = 6, className, as = "div" }: FadeProps) {
   const r = useReveal();
   const Comp = motion[as];
   return (

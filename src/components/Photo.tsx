@@ -89,7 +89,7 @@ export function Photo({
       initial={r.initial}
       animate={r.state}
       variants={{
-        hidden: { opacity: 0, y: 10, scale: 0.985 },
+        hidden: { opacity: 0, y: 6, scale: 0.99 },
         shown: { opacity: 1, y: 0, scale: 1 },
       }}
       transition={r.transition(delay, 1.1)}
