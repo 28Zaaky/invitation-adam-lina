@@ -1,0 +1,542 @@
+@import "@fontsource-variable/cormorant-garamond/wght.css";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+@import "@fontsource-variable/eb-garamond/wght.css";
+@import "@fontsource-variable/eb-garamond/wght-italic.css";
+@import "@fontsource/pinyon-script/400.css";
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────────────────────── */
+@theme {
+  --color-ivory: #f7f1e7;
+  --color-cream: #ede2d0;
+  --color-paper: #e5d5bb;
+  --color-champagne: #d6be91;
+  --color-gold: #aa8954;
+  --color-gold-deep: #8a6c3e;
+  --color-brown: #574431;
+  --color-ink: #29231d;
+  --color-wax: #6e1f24;
+  --color-desk: #1b1611;
+
+  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --font-body: "EB Garamond Variable", "EB Garamond", Georgia, serif;
+  --font-script: "Pinyon Script", "Snell Roundhand", cursive;
+
+  --ease-book: cubic-bezier(0.45, 0.05, 0.25, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --page-bg: #f2e8d6;
+  --page-ink: #3a2f24;
+  --page-muted: #6f5c47;
+  --leather: #47321f;
+  --gilt: #c9ab72;
+  --stage-light: 0.55;
+  color-scheme: light;
+  transition: --stage-light 1.6s ease;
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-desk);
+  color: var(--color-ivory);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Scène : bureau à la lumière chaude ───────────────────────────────── */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(
+      ellipse 70% 60% at 50% 44%,
+      rgb(92 70 48 / var(--stage-light)) 0%,
+      rgb(60 46 33 / calc(var(--stage-light) * 0.8)) 38%,
+      transparent 75%
+    ),
+    url("../assets/textures/grain.webp") 0 0 / 256px,
+    radial-gradient(ellipse 120% 90% at 50% 50%, #2c231a 0%, #1b1611 70%, #120e0b 100%);
+  /* grain photographique fondu dans le bureau (réglage : scripts/make-textures.py, GRAIN) */
+  background-blend-mode: normal, overlay, normal;
+}
+
+
+@property --stage-light {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.55;
+}
+
+/* ── Matières ──────────────────────────────────────────────────────────── */
+.paper {
+  background-color: var(--page-bg);
+  background-image: url("../assets/textures/paper.webp");
+  background-size: 420px;
+  background-blend-mode: soft-light;
+  color: var(--page-ink);
+}
+
+.leather {
+  background-color: var(--leather);
+  background-image: url("../assets/textures/leather.webp");
+  background-size: 360px;
+  background-blend-mode: soft-light;
+}
+
+.gilt-text {
+  color: var(--gilt);
+  text-shadow:
+    0 1px 0 rgb(0 0 0 / 0.45),
+    0 -1px 0 rgb(255 236 190 / 0.18);
+}
+
+/* ── Typographie des pages (proportionnelle à la page) ─────────────────── */
+.page {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Filet de sécurité : une page trop remplie défile au lieu d'être coupée. */
+.page-scroll {
+  overflow-y: auto;
+  touch-action: pan-y; /* défilement vertical possible, glissement horizontal = tourner la page */
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #c9b28a transparent;
+}
+
+.page-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: min(9cqi, 7cqh) min(9cqi, 8cqh) min(7cqi, 6cqh);
+}
+
+.t-running {
+  font-family: var(--font-display);
+  font-size: max(10px, min(2.6cqi, 1.9cqh));
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--page-muted);
+}
+
+.t-folio {
+  font-family: var(--font-display);
+  font-size: max(11px, min(3cqi, 2.2cqh));
+  font-style: italic;
+  color: var(--page-muted);
+}
+
+.t-script-l {
+  font-family: var(--font-script);
+  font-size: min(12.5cqi, 8.4cqh);
+  line-height: 1.15;
+}
+
+.t-script-s {
+  font-family: var(--font-script);
+  font-size: max(15px, min(5.4cqi, 3.8cqh));
+  line-height: 1.2;
+  color: var(--page-muted);
+}
+
+.t-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: min(7.6cqi, 5.2cqh);
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.t-title-s {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: min(6cqi, 4.2cqh);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.t-body {
+  font-family: var(--font-body);
+  font-size: max(14px, min(4.4cqi, 3.1cqh));
+  line-height: 1.55;
+  color: var(--page-ink);
+  text-wrap: pretty;
+}
+
+.t-body-s {
+  font-family: var(--font-body);
+  font-size: max(13px, min(3.7cqi, 2.6cqh));
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.t-caps {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Lettrine dorée */
+.dropcap::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 3.4em;
+  line-height: 0.82;
+  padding: 0.06em 0.08em 0 0;
+  color: var(--color-gold-deep);
+}
+
+/* ── Livre ─────────────────────────────────────────────────────────────── */
+.book-perspective {
+  perspective: 2400px;
+  perspective-origin: 50% 40%;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.face-back {
+  transform: rotateY(180deg);
+}
+
+/* Ombre de reliure côté pli */
+.gutter-left::after,
+.gutter-right::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.gutter-left::after {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    rgb(60 40 20 / 0.32),
+    rgb(60 40 20 / 0.1) 30%,
+    rgb(60 40 20 / 0) 100%
+  );
+}
+
+.gutter-right::after {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    rgb(60 40 20 / 0.3),
+    rgb(60 40 20 / 0.09) 30%,
+    rgb(60 40 20 / 0) 100%
+  );
+}
+
+/* Bords de page vieillis */
+.page-age::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow:
+    inset 0 0 min(10cqi, 60px) rgb(150 110 60 / 0.2),
+    inset 0 0 2px rgb(120 90 50 / 0.35);
+}
+
+/* Coin qui se soulève au survol (desktop) */
+@media (hover: hover) and (pointer: fine) {
+  .corner-hint::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    z-index: 6;
+    transition:
+      width 0.35s var(--ease-soft),
+      height 0.35s var(--ease-soft);
+    pointer-events: none;
+  }
+
+  .corner-hint.is-next::after {
+    right: 0;
+    background: linear-gradient(
+      315deg,
+      transparent 50%,
+      #dccbab 50%,
+      #f4ead8 62%,
+      #e8dbc2 100%
+    );
+    box-shadow: -2px -2px 6px rgb(60 40 20 / 0.18);
+  }
+
+  .corner-hint.is-prev::after {
+    left: 0;
+    background: linear-gradient(
+      45deg,
+      transparent 50%,
+      #dccbab 50%,
+      #f4ead8 62%,
+      #e8dbc2 100%
+    );
+    box-shadow: 2px -2px 6px rgb(60 40 20 / 0.18);
+  }
+
+  .corner-hint:hover::after {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ── Photographies ─────────────────────────────────────────────────────── */
+.photo-print {
+  position: relative;
+  background: #efe5d2;
+  padding: 3.2%;
+  box-shadow:
+    0 1px 1px rgb(60 40 20 / 0.25),
+    0 6px 14px -6px rgb(60 40 20 / 0.45),
+    0 18px 30px -18px rgb(60 40 20 / 0.4);
+}
+
+.photo-print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Coins photo d'album */
+.photo-corners > i {
+  position: absolute;
+  width: 15%;
+  aspect-ratio: 1;
+  max-width: 26px;
+  background: linear-gradient(135deg, #2f251c 50%, transparent 50%);
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.photo-corners > i:nth-child(1) { top: -2px; left: -2px; }
+.photo-corners > i:nth-child(2) { top: -2px; right: -2px; transform: rotate(90deg); }
+.photo-corners > i:nth-child(3) { bottom: -2px; right: -2px; transform: rotate(180deg); }
+.photo-corners > i:nth-child(4) { bottom: -2px; left: -2px; transform: rotate(270deg); }
+
+/* Cadre ovale doré */
+.oval-frame {
+  position: relative;
+  border-radius: 50%;
+  padding: 3.5%;
+  background:
+    radial-gradient(ellipse at 30% 20%, #e8d3a2, #b8975d 45%, #7d6136 100%);
+  box-shadow:
+    0 10px 22px -10px rgb(50 30 10 / 0.6),
+    inset 0 0 0 1px rgb(255 240 200 / 0.35);
+}
+
+.oval-frame > .oval-mat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px #6b5130,
+    inset 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.oval-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Boutons ───────────────────────────────────────────────────────────── */
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 46px;
+  padding: 0.7em 1.6em;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  border: 1px solid var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.2s ease;
+}
+
+.btn-ink:hover {
+  background: var(--color-brown);
+}
+
+.btn-ink:active {
+  transform: scale(0.98);
+}
+
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.4em 0.2em;
+  color: inherit;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  transition: opacity 0.25s ease;
+}
+
+.btn-line:hover {
+  opacity: 0.7;
+}
+
+/* Bouton de navigation du livre */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  color: var(--color-champagne);
+  border: 1px solid rgb(214 190 145 / 0.35);
+  background: rgb(27 22 17 / 0.4);
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.nav-btn:hover:not(:disabled) {
+  border-color: rgb(214 190 145 / 0.8);
+  background: rgb(87 68 49 / 0.35);
+}
+
+.nav-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* ── Formulaire ────────────────────────────────────────────────────────── */
+.field label,
+.field legend {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--page-muted);
+  margin-bottom: 0.35rem;
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field textarea {
+  width: 100%;
+  background: rgb(255 252 245 / 0.55);
+  border: 0;
+  border-bottom: 1px solid #b59d76;
+  padding: 0.55rem 0.2rem;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  color: var(--page-ink);
+  border-radius: 0;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--color-ink);
+  background: rgb(255 252 245 / 0.85);
+}
+
+dialog.rsvp-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+dialog.rsvp-dialog::backdrop {
+  background: rgb(18 14 11 / 0.72);
+  backdrop-filter: blur(3px);
+}
+
+/* ── Mouvement réduit ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
