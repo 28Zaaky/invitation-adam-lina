@@ -6,12 +6,7 @@ import { motion, useReducedMotion, type Transition } from "framer-motion";
  * - play   : la page est la page courante → ses éléments s'animent.
  * - instant: page déjà lue ou face d'une feuille en mouvement → rendu final direct.
  */
-type RevealState = {
-  play: boolean;
-  instant: boolean;
-  /** Multiplicateur de rythme propre au livre (téléphone plus vif). */
-  pace?: number;
-};
+type RevealState = { play: boolean; instant: boolean };
 
 /**
  * Rythme global des apparitions sur les pages du livre.
@@ -41,8 +36,8 @@ export function useReveal() {
       instant
         ? { duration: 0 }
         : {
-            delay: delay * PACE.delay * (ctx.pace ?? 1),
-            duration: duration * PACE.duration * (ctx.pace ?? 1),
+            delay: delay * PACE.delay,
+            duration: duration * PACE.duration,
             ease,
           },
   };

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PhotoConfig } from "../config/wedding";
 import { asset } from "../lib/format";
 import { useReveal } from "./PageReveal";
@@ -34,11 +34,28 @@ export function Photo({
 }: Props) {
   const r = useReveal();
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+
+  // Attendre que l'image soit décodée : son apparition est alors fluide, sans à-coup.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    let alive = true;
+    const done = () => alive && setReady(true);
+    if (img.complete && img.naturalWidth) img.decode().then(done, done);
+    else img.addEventListener("load", () => img.decode().then(done, done), { once: true });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const developed = r.shown && (ready || r.instant) ? "shown" : "hidden";
 
   const image = failed ? (
     <PhotoFallback />
   ) : (
     <motion.img
+      ref={imgRef}
       src={asset(photo.src)}
       alt={photo.alt}
       decoding="async"
@@ -46,7 +63,7 @@ export function Photo({
       onError={() => setFailed(true)}
       style={{ objectPosition: photo.position ?? "50% 50%" }}
       initial={r.initial}
-      animate={r.state}
+      animate={developed}
       variants={{ hidden: { opacity: 0 }, shown: { opacity: 1 } }}
       transition={r.transition(delay + 0.25, 1.2, [0.3, 0.1, 0.2, 1])}
     />
@@ -59,7 +76,7 @@ export function Photo({
       className="pointer-events-none absolute inset-0"
       style={{ background: "#f4ecdc" }}
       initial={r.initial}
-      animate={r.state}
+      animate={developed}
       variants={{ hidden: { opacity: 0.9 }, shown: { opacity: 0 } }}
       transition={r.transition(delay + 0.6, 2.2, [0.3, 0.1, 0.2, 1])}
     />

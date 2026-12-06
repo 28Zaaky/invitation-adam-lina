@@ -57,7 +57,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
       setFlip({ kind: "page", dir, from: current, to: target });
       if (!spread) navigator.vibrate?.(8);
       angle.set(dir === 1 ? 0 : -180);
-      const duration = reduced ? 0 : spread ? 1.15 : 0.95;
+      const duration = reduced ? 0 : spread ? 1.15 : 1.3;
       animate(angle, dir === 1 ? -180 : 0, { duration, ease: EASE_PAGE }).then(() => {
         setPos(target);
         setFlip(null);
@@ -130,7 +130,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
         target,
         reduced
           ? { duration: 0 }
-          : { type: "spring", stiffness: 55, damping: 17, mass: 1.5, restDelta: 0.5, restSpeed: 2 },
+          : { type: "spring", stiffness: 36, damping: 15, mass: 1.6, restDelta: 0.5, restSpeed: 2 },
       ).then(() => {
         if (commit && d.cover) setOpened(true);
         else if (commit) setPos(d.to);

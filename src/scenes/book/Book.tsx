@@ -17,19 +17,17 @@ function PageSurface({
   side,
   play,
   instant,
-  pace,
 }: {
   index: number | null;
   side: Side;
   play: boolean;
   instant: boolean;
-  pace?: number;
 }) {
   const gutter = side === "left" ? "gutter-left" : "gutter-right";
   return (
     <div className={`paper page page-age ${gutter}`}>
       {index !== null && pages[index] && (
-        <RevealProvider value={{ play, instant, pace }}>{pages[index].render()}</RevealProvider>
+        <RevealProvider value={{ play, instant }}>{pages[index].render()}</RevealProvider>
       )}
     </div>
   );
@@ -182,18 +180,9 @@ export function Book({
 
   const surface = (index: number | null, side: Side, mode: "static" | "leaf") => {
     const seen = index !== null && visited.has(index);
-    // Téléphone : la page du dessous se révèle dès qu'on soulève la feuille.
-    const play = mode === "static" && (!flip || (!spread && flip.kind === "page"));
-    return (
-      <PageSurface
-        key={index ?? `blank-${side}`}
-        index={index}
-        side={side}
-        play={play}
-        instant={seen}
-        pace={spread ? 1 : 0.6}
-      />
-    );
+    // la page se révèle une fois la feuille posée : d'abord la page, puis son contenu
+    const play = mode === "static" && !flip;
+    return <PageSurface key={index ?? `blank-${side}`} index={index} side={side} play={play} instant={seen} />;
   };
 
   /* Pages fixes visibles selon l'état. */
