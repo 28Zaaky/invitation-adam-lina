@@ -30,6 +30,7 @@ export default function App() {
 
   return (
     <main className="stage">
+      <div className="candle" aria-hidden />
       <Particles />
       <AnimatePresence>
         {scene === "loading" && (

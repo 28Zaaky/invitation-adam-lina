@@ -267,9 +267,9 @@ button {
   right: 0;
   background: linear-gradient(
     to left,
-    rgb(60 40 20 / 0.32),
-    rgb(60 40 20 / 0.1) 30%,
-    rgb(60 40 20 / 0) 100%
+    rgb(90 65 35 / 0.24),
+    rgb(90 65 35 / 0.08) 30%,
+    rgb(90 65 35 / 0) 100%
   );
 }
 
@@ -277,10 +277,29 @@ button {
   left: 0;
   background: linear-gradient(
     to right,
-    rgb(60 40 20 / 0.3),
-    rgb(60 40 20 / 0.09) 30%,
-    rgb(60 40 20 / 0) 100%
+    rgb(90 65 35 / 0.22),
+    rgb(90 65 35 / 0.07) 30%,
+    rgb(90 65 35 / 0) 100%
   );
+}
+
+/* Lumière de bougie : un halo chaud qui frémit à peine (opacité seule, très peu coûteux). */
+.candle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 50% at 50% 42%, rgb(255 196 120 / 0.09), transparent 70%);
+  animation: candle 7s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes candle {
+  0%, 100% { opacity: 0.75; }
+  18% { opacity: 1; }
+  31% { opacity: 0.82; }
+  47% { opacity: 0.96; }
+  63% { opacity: 0.7; }
+  79% { opacity: 0.92; }
 }
 
 /* Bords de page vieillis */

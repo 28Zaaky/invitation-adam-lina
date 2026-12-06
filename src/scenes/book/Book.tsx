@@ -108,7 +108,7 @@ function Leaf({
       style={{ ...style, rotateY: angle, z: 1, transformOrigin: "0% 50%" }}
       aria-hidden
     >
-      <div className="face" style={{ boxShadow: "0 0 18px rgb(30 20 10 / 0.18)" }}>
+      <div className="face">
         {front}
         <motion.div
           className="pointer-events-none absolute inset-0"
@@ -175,8 +175,8 @@ export function Book({
   }, [pointerTilt, mx, my]);
 
   /* Ombres portées sur les pages fixes pendant qu'une feuille tourne. */
-  const castUnder = useTransform(angle, [0, -25, -90, -180], [0, 0.34, 0.12, 0]);
-  const castLanding = useTransform(angle, [0, -90, -155, -180], [0, 0, 0.32, 0]);
+  const castUnder = useTransform(angle, [0, -30, -90, -180], [0, 0.22, 0.1, 0]);
+  const castLanding = useTransform(angle, [0, -90, -150, -180], [0, 0, 0.2, 0]);
 
   const surface = (index: number | null, side: Side, mode: "static" | "leaf") => {
     const seen = index !== null && visited.has(index);
@@ -315,7 +315,7 @@ export function Book({
               <PageSurface index={leftIdx >= 0 ? leftIdx : null} side="left" play={false} instant />
             </div>
             {flip && (
-              <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ opacity: castLanding, background: "linear-gradient(to left, rgb(30 18 8 / 0.8), transparent 70%)" }} />
+              <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ opacity: castLanding, background: "linear-gradient(to left, rgb(60 40 20 / 0.45), rgb(60 40 20 / 0.12) 30%, transparent 75%)" }} />
             )}
           </div>
         )}
@@ -333,6 +333,11 @@ export function Book({
               boxShadow: "0 18px 40px -12px rgb(0 0 0 / 0.7)",
             }}
           />
+        )}
+
+        {/* papier continu sous la reliure : aucune fente sombre entre les deux pages */}
+        {(spread || opened) && (
+          <div aria-hidden className="absolute" style={{ left: (spread ? W : 0) - 2, top: 0, width: 4, height: H, background: "#e9dcc3" }} />
         )}
 
         {/* tranche des pages */}
@@ -359,7 +364,7 @@ export function Book({
           >
             {surface(leftIdx, "left", "static")}
             {flip && (
-              <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ opacity: castLanding, background: "linear-gradient(to left, rgb(30 18 8 / 0.8), transparent 70%)" }} />
+              <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ opacity: castLanding, background: "linear-gradient(to left, rgb(60 40 20 / 0.45), rgb(60 40 20 / 0.12) 30%, transparent 75%)" }} />
             )}
           </div>
         )}
@@ -379,12 +384,12 @@ export function Book({
                 className="pointer-events-none absolute inset-y-0 left-0 z-[7] w-[26px]"
                 style={{
                   background:
-                    "linear-gradient(to right, rgb(40 25 10 / 0.5), rgb(40 25 10 / 0.16) 7px, rgb(255 248 230 / 0.12) 12px, transparent 26px)",
+                    "linear-gradient(to right, rgb(90 65 35 / 0.22), rgb(90 65 35 / 0.08) 10px, rgb(255 248 230 / 0.1) 16px, transparent 30px)",
                 }}
               />
             )}
             {flip && (
-              <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ opacity: castUnder, background: "linear-gradient(to right, rgb(30 18 8 / 0.8), transparent 75%)" }} />
+              <motion.div className="pointer-events-none absolute inset-0 z-10" style={{ opacity: castUnder, background: "linear-gradient(to right, rgb(60 40 20 / 0.45), rgb(60 40 20 / 0.12) 30%, transparent 80%)" }} />
             )}
           </div>
         )}
