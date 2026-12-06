@@ -199,6 +199,12 @@ modification envoyée sur GitHub, le site est reconstruit et republié automatiq
 6. Votre invitation est en ligne à l'adresse :
    **`https://VOTRE-COMPTE.github.io/notre-mariage/`** — c'est ce lien que vous envoyez aux invités.
 
+### Publication sans GitHub Actions
+
+Si GitHub Actions n'est pas disponible sur le compte, publiez directement le site construit
+sur la branche `gh-pages` : `bash scripts/publish.sh`, puis dans **Settings → Pages**, choisissez
+**Deploy from a branch → gh-pages / (root)**. C'est la méthode utilisée pour la version en ligne actuelle.
+
 ### Mettre à jour
 
 Modifiez les fichiers, puis envoyez les changements (GitHub Desktop : *Commit* puis *Push*,
