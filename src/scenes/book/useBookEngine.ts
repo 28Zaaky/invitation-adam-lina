@@ -22,6 +22,14 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
   const angle = useMotionValue(0);
   const visited = useRef(new Set<number>());
   const busy = useRef(false);
+  /** Fin de la dernière page tournée : court temps mort pour ne pas en enchaîner deux. */
+  const settledAt = useRef(0);
+  const COOLDOWN = 300;
+  const locked = () => busy.current || performance.now() - settledAt.current < COOLDOWN;
+  const settle = () => {
+    busy.current = false;
+    settledAt.current = performance.now();
+  };
 
   const norm = useCallback((p: number) => (spread ? p - (p % 2) : p), [spread]);
   const current = norm(pos);
@@ -39,7 +47,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
         setOpened(true);
         setFlip(null);
         angle.set(0);
-        busy.current = false;
+        settle();
       });
     },
     [angle, reduced],
@@ -49,7 +57,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
     (raw: number) => {
       const target = Math.min(Math.max(norm(raw), 0), last);
       if (!opened) return open(target);
-      if (busy.current || target === current) return;
+      if (locked() || target === current) return;
       busy.current = true;
       const dir = target > current ? 1 : -1;
       visited.current.add(current);
@@ -62,7 +70,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
         setPos(target);
         setFlip(null);
         angle.set(0);
-        busy.current = false;
+        settle();
       });
     },
     [norm, last, opened, open, current, angle, reduced, spread],
@@ -76,7 +84,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
 
   const beginDrag = useCallback(
     (dir: 1 | -1) => {
-      if (busy.current) return false;
+      if (locked()) return false;
       // livre fermé : on soulève la couverture
       if (!opened) {
         if (dir !== 1) return false;
@@ -104,9 +112,9 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
       if (!d) return;
       const p = Math.min(Math.max(progress, 0), 1);
       const target = d.dir === 1 ? -180 * p : -180 * (1 - p);
-      // La feuille suit le doigt avec un peu d'inertie : papier épais, pas carton léger.
+      // La feuille suit le geste avec une légère souplesse.
       if (reduced) angle.set(target);
-      else animate(angle, target, { type: "spring", stiffness: 140, damping: 26, mass: 1.6 });
+      else animate(angle, target, { type: "spring", stiffness: 320, damping: 34, mass: 0.8 });
     },
     [angle, reduced],
   );
@@ -124,19 +132,19 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
         visited.current.add(current);
         navigator.vibrate?.(8);
       }
-      // Fin du mouvement : ressort lent et amorti, la page se pose sans rebond.
+      // Fin assistée : la page termine seule son mouvement et se pose sans rebond.
       animate(
         angle,
         target,
         reduced
           ? { duration: 0 }
-          : { type: "spring", stiffness: 36, damping: 15, mass: 1.6, restDelta: 0.5, restSpeed: 2 },
+          : { type: "spring", stiffness: 60, damping: 17, mass: 1.1, restDelta: 0.5, restSpeed: 2 },
       ).then(() => {
         if (commit && d.cover) setOpened(true);
         else if (commit) setPos(d.to);
         setFlip(null);
         angle.set(0);
-        busy.current = false;
+        settle();
       });
     },
     [angle, current, reduced],

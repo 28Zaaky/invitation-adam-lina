@@ -25,6 +25,9 @@ export function BookScene({ openAt }: Props) {
     id: number;
     dir: 1 | -1 | 0;
     progress: number;
+    vx: number;
+    lastX: number;
+    lastT: number;
   } | null>(null);
   const [hintDone, setHintDone] = useState(false);
 
@@ -80,24 +83,24 @@ export function BookScene({ openAt }: Props) {
     if (engine.current > 0 || (engine.flip && engine.opened)) setHintDone(true);
   }, [engine.current, engine.flip, engine.opened]);
 
-  /* Gestes tactiles.
-     Page simple : la feuille suit le doigt, puis finit de tourner ou retombe.
-     Double page (tablette paysage) : simple glissement.
+  /* Glissement assisté (doigt ou souris, téléphone comme ordinateur).
+     La feuille suit le geste ; dès qu'il est franc (12 % de page ou petit coup sec),
+     elle termine seule. Un geste trop court la laisse retomber.
      Le suivi passe par la fenêtre : il continue même si l'élément touché
      disparaît pendant le geste (la page passe dans la feuille qui tourne). */
   const live = useRef({ engine, layout });
   live.current = { engine, layout };
 
   const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType === "mouse" || gesture.current) return;
-    const g = { x: e.clientX, y: e.clientY, id: e.pointerId, dir: 0 as 1 | -1 | 0, progress: 0 };
+    if (gesture.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const g = { x: e.clientX, y: e.clientY, id: e.pointerId, dir: 0 as 1 | -1 | 0, progress: 0, vx: 0, lastX: e.clientX, lastT: e.timeStamp };
     gesture.current = g;
 
     const progressOf = (ev: globalThis.PointerEvent) =>
-      ((g.dir === 1 ? g.x - ev.clientX : ev.clientX - g.x) / live.current.layout.pageW);
+      (g.dir === 1 ? g.x - ev.clientX : ev.clientX - g.x) / live.current.layout.pageW;
 
     const onMove = (ev: globalThis.PointerEvent) => {
-      if (ev.pointerId !== g.id || live.current.layout.spread) return;
+      if (ev.pointerId !== g.id) return;
       const dx = ev.clientX - g.x;
       const dy = ev.clientY - g.y;
       if (g.dir === 0) {
@@ -106,34 +109,36 @@ export function BookScene({ openAt }: Props) {
         const dir = dx < 0 ? 1 : -1;
         if (!live.current.engine.beginDrag(dir)) return finish();
         g.dir = dir;
+        document.body.style.userSelect = "none";
       }
       if (ev.cancelable) ev.preventDefault();
+      const dt = Math.max(1, ev.timeStamp - g.lastT);
+      g.vx = 0.6 * ((ev.clientX - g.lastX) / dt) + 0.4 * g.vx;
+      g.lastX = ev.clientX;
+      g.lastT = ev.timeStamp;
       g.progress = progressOf(ev);
       live.current.engine.dragTo(g.progress);
+    };
+
+    const release = (commit: boolean) => {
+      live.current.engine.endDrag(commit);
+      document.body.style.userSelect = "";
     };
 
     const onUp = (ev: globalThis.PointerEvent) => {
       if (ev.pointerId !== g.id) return;
       if (g.dir !== 0) {
         g.progress = progressOf(ev);
-        // Seule la position compte : lâchée avant la moitié, la page retombe.
-        live.current.engine.endDrag(g.progress >= 0.5);
-      } else if (live.current.layout.spread) {
-        const dx = ev.clientX - g.x;
-        const dy = ev.clientY - g.y;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-          if (dx < 0) live.current.engine.next();
-          else live.current.engine.prev();
-        }
+        const flick = -g.dir * g.vx; // vitesse dans le sens du geste (px/ms)
+        release(g.progress >= 0.12 || (flick > 0.35 && g.progress > 0.03));
       }
       finish();
     };
 
-    // Geste interrompu par le téléphone : on conclut d'après la dernière position,
-    // sans refermer une page déjà bien tournée.
+    // Geste interrompu par l'appareil : on conclut d'après la dernière position.
     const onCancel = (ev: globalThis.PointerEvent) => {
       if (ev.pointerId !== g.id) return;
-      if (g.dir !== 0) live.current.engine.endDrag(g.progress >= 0.5);
+      if (g.dir !== 0) release(g.progress >= 0.12);
       finish();
     };
 
@@ -147,6 +152,26 @@ export function BookScene({ openAt }: Props) {
     window.addEventListener("pointermove", onMove, { passive: false });
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
+  };
+
+  /* Pavé tactile (glissement horizontal à deux doigts) : une page par geste.
+     L'inertie du pavé continue d'envoyer des événements : on les ignore
+     jusqu'à un court silence. */
+  const wheel = useRef({ acc: 0, spent: false, timer: 0 });
+  const onWheel = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    const w = wheel.current;
+    window.clearTimeout(w.timer);
+    w.timer = window.setTimeout(() => {
+      w.acc = 0;
+      w.spent = false;
+    }, 220);
+    if (w.spent) return;
+    w.acc += e.deltaX;
+    if (Math.abs(w.acc) < 40) return;
+    w.spent = true;
+    if (w.acc > 0) engine.next();
+    else engine.prev();
   };
 
   const actions = useMemo(
@@ -171,8 +196,9 @@ export function BookScene({ openAt }: Props) {
       <motion.section
         aria-label="Le livre de notre histoire"
         className="absolute inset-0 flex flex-col items-center"
-        style={{ paddingTop: layout.topH, touchAction: layout.spread ? "pan-y" : "none" }}
+        style={{ paddingTop: layout.topH, touchAction: "none" }}
         onPointerDown={onPointerDown}
+        onWheel={onWheel}
       >
         <div className="flex w-full flex-1 items-center justify-center">
           <motion.div
