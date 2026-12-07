@@ -1,11 +1,9 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { RsvpDialog } from "../../components/RsvpDialog";
 import { wedding } from "../../config/wedding";
 import { asset, roman } from "../../lib/format";
 import { useBookLayout } from "../../lib/useBookLayout";
 import { Book } from "./Book";
-import { BookActionsContext } from "./BookContext";
 import { chapters, firstPageOfChapter, pages } from "./pages";
 import { useBookEngine } from "./useBookEngine";
 
@@ -18,7 +16,6 @@ export function BookScene({ openAt }: Props) {
   const layout = useBookLayout();
   const engine = useBookEngine(layout.spread, pages.length, openAt);
   const reduced = useReducedMotion();
-  const [rsvpOpen, setRsvpOpen] = useState(false);
   const gesture = useRef<{
     x: number;
     y: number;
@@ -37,11 +34,10 @@ export function BookScene({ openAt }: Props) {
     [layout.spread, reduced],
   );
 
-  /* Toutes les photos du livre se téléchargent dès l'arrivée du livre,
+  /* Les photos du livre se téléchargent dès l'arrivée du livre,
      pour être prêtes avant qu'on tourne les pages. */
   useEffect(() => {
-    const { story, ...portraits } = wedding.photos;
-    [...Object.values(portraits), ...story].forEach((p) => {
+    Object.values(wedding.photos).forEach((p) => {
       const img = new Image();
       img.decoding = "async";
       img.src = asset(p.src);
@@ -64,7 +60,7 @@ export function BookScene({ openAt }: Props) {
   /* Clavier */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (rsvpOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight" || e.key === "PageDown") engine.next();
@@ -76,7 +72,7 @@ export function BookScene({ openAt }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [engine, rsvpOpen]);
+  }, [engine]);
 
   /* Indication « glissez » sur téléphone : disparaît à la première page tournée. */
   useEffect(() => {
@@ -174,16 +170,6 @@ export function BookScene({ openAt }: Props) {
     else engine.prev();
   };
 
-  const actions = useMemo(
-    () => ({
-      spread: layout.spread,
-      next: engine.next,
-      goToChapter: (c: number) => engine.goTo(firstPageOfChapter(c)),
-      openRsvp: () => setRsvpOpen(true),
-    }),
-    [engine, layout.spread],
-  );
-
   const visibleLabel = engine.opened
     ? pages
         .slice(engine.current, engine.current + (layout.spread ? 2 : 1))
@@ -192,40 +178,41 @@ export function BookScene({ openAt }: Props) {
     : "Couverture du livre";
 
   return (
-    <BookActionsContext.Provider value={actions}>
-      <motion.section
-        aria-label="Le livre de notre histoire"
-        className="absolute inset-0 flex flex-col items-center"
-        style={{ paddingTop: layout.topH, touchAction: "none" }}
-        onPointerDown={onPointerDown}
-        onWheel={onWheel}
-      >
-        <div className="flex w-full flex-1 items-center justify-center">
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 60, scale: 0.94, rotateX: 18 }}
-            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-            transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformPerspective: 1600 }}
-          >
-            <Book layout={layout} engine={engine} pointerTilt={pointerTilt} />
-          </motion.div>
-        </div>
+    <motion.section
+      aria-label="Le livre de notre histoire"
+      className="absolute inset-0 flex flex-col items-center"
+      style={{ paddingTop: layout.topH, touchAction: "none" }}
+      onPointerDown={onPointerDown}
+      onWheel={onWheel}
+    >
+      <div className="flex w-full flex-1 items-center justify-center">
+        <motion.div
+          initial={reduced ? false : { opacity: 0, y: 60, scale: 0.94, rotateX: 18 }}
+          animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformPerspective: 1600 }}
+        >
+          <Book layout={layout} engine={engine} pointerTilt={pointerTilt} />
+        </motion.div>
+      </div>
 
+      {/* ordinateur : les deux pages tiennent sur une seule double page, pas de navigation */}
+      {layout.spread ? (
+        <div aria-hidden style={{ height: layout.navH }} />
+      ) : (
         <BookNav
           engine={engine}
           chapter={chapter}
           navH={layout.navH}
           safeBottom={layout.safeBottom}
-          hint={layout.spread ? null : !engine.opened ? "Glissez pour ouvrir le livre" : !hintDone ? "Glissez pour tourner la page" : null}
+          hint={!engine.opened ? "Glissez pour ouvrir le livre" : !hintDone ? "Glissez pour tourner la page" : null}
         />
+      )}
 
-        <p className="sr-only" aria-live="polite">
-          {visibleLabel}
-        </p>
-      </motion.section>
-
-      <RsvpDialog open={rsvpOpen} onClose={() => setRsvpOpen(false)} />
-    </BookActionsContext.Provider>
+      <p className="sr-only" aria-live="polite">
+        {visibleLabel}
+      </p>
+    </motion.section>
   );
 }
 
@@ -260,7 +247,7 @@ function BookNav({
         {hint ? (
           <motion.p
             key={hint}
-            className="m-0 flex items-center gap-2 truncate font-display text-[1.02rem] italic text-[var(--color-champagne)]"
+            className="m-0 flex items-center gap-2 truncate font-display text-[1.02rem] italic text-[var(--color-khaki-deep)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.6 }}
@@ -278,7 +265,7 @@ function BookNav({
         ) : (
           <motion.p
             key="chapter"
-            className="m-0 truncate font-display text-[1.02rem] italic text-[var(--color-champagne)]"
+            className="m-0 truncate font-display text-[1.02rem] italic text-[var(--color-khaki-deep)]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
@@ -304,7 +291,7 @@ function BookNav({
                   className="block h-px transition-all duration-500"
                   style={{
                     width: i === chapter ? 30 : 14,
-                    background: i <= chapter ? "var(--color-champagne)" : "rgb(214 190 145 / 0.3)",
+                    background: i <= chapter ? "var(--color-khaki-deep)" : "rgb(93 97 67 / 0.25)",
                   }}
                 />
               </button>

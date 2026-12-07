@@ -8,17 +8,7 @@ export const formatTime = (hhmm: string) => {
   return `${Number(h)} h ${m}`;
 };
 
-/** « 2027-07-18 » → « dimanche 18 juillet 2027 » */
-export const formatLongDate = (iso: string) =>
-  new Intl.DateTimeFormat("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(toDate(iso));
-
-/** « 2027-07-18 » → { day: "18", month: "juillet", year: "2027", weekday: "dimanche" } */
+/** « 2027-04-01 » → { day: "1", month: "avril", year: "2027", weekday: "jeudi" } */
 export const dateParts = (iso: string) => {
   const parts = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
@@ -42,10 +32,6 @@ export const roman = (n: number) => {
 };
 
 export const coupleNames = `${wedding.couple.partner1} & ${wedding.couple.partner2}`;
-
-export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  wedding.venue.mapsQuery,
-)}`;
 
 /** Chemin public compatible GitHub Pages (base relative). */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;

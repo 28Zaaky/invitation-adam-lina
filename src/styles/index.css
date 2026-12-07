@@ -7,16 +7,17 @@
 
 /* ── Design tokens ─────────────────────────────────────────────────────── */
 @theme {
-  --color-ivory: #f7f1e7;
-  --color-cream: #ede2d0;
-  --color-paper: #e5d5bb;
-  --color-champagne: #d6be91;
-  --color-gold: #aa8954;
-  --color-gold-deep: #8a6c3e;
-  --color-brown: #574431;
-  --color-ink: #29231d;
-  --color-wax: #6e1f24;
-  --color-desk: #1b1611;
+  /* beige clair et crème · vert kaki doux · doré discret */
+  --color-ivory: #fcf8f0;
+  --color-cream: #f4ecde;
+  --color-paper: #ebdfca;
+  --color-champagne: #dcc79f;
+  --color-gold: #b99b5f;
+  --color-gold-deep: #8f7440;
+  --color-khaki: #8d8f68;
+  --color-khaki-deep: #5d6143;
+  --color-ink: #3a3628;
+  --color-desk: #efe7d8;
 
   --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
   --font-body: "EB Garamond Variable", "EB Garamond", Georgia, serif;
@@ -27,11 +28,13 @@
 }
 
 :root {
-  --page-bg: #f2e8d6;
-  --page-ink: #3a2f24;
-  --page-muted: #6f5c47;
-  --leather: #47321f;
-  --gilt: #c9ab72;
+  --page-bg: #f8f2e6;
+  --page-ink: #3a3628;
+  --page-muted: #6c6a52;
+  /* toile de couverture kaki, dorure à chaud */
+  --leather: #7f8360;
+  --leather-edge: #5a5d40;
+  --gilt: #e4cf98;
   --stage-light: 0.55;
   color-scheme: light;
   transition: --stage-light 1.6s ease;
@@ -47,7 +50,7 @@ body,
 body {
   margin: 0;
   background: var(--color-desk);
-  color: var(--color-ivory);
+  color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -63,7 +66,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-champagne);
+  outline: 2px solid var(--color-khaki-deep);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -80,19 +83,19 @@ button {
   border: 0;
 }
 
-/* ── Scène : bureau à la lumière chaude ───────────────────────────────── */
+/* ── Scène : table de lin clair, lumière douce ─────────────────────────── */
 .stage {
   position: fixed;
   inset: 0;
   overflow: hidden;
   background: radial-gradient(
       ellipse 70% 60% at 50% 44%,
-      rgb(92 70 48 / var(--stage-light)) 0%,
-      rgb(60 46 33 / calc(var(--stage-light) * 0.8)) 38%,
+      rgb(255 252 244 / var(--stage-light)) 0%,
+      rgb(252 247 236 / calc(var(--stage-light) * 0.6)) 40%,
       transparent 75%
     ),
     url("../assets/textures/grain.webp") 0 0 / 256px,
-    radial-gradient(ellipse 120% 90% at 50% 50%, #2c231a 0%, #1b1611 70%, #120e0b 100%);
+    radial-gradient(ellipse 120% 90% at 50% 50%, #f3ecdf 0%, #e9dfcc 70%, #ddd0b7 100%);
   /* grain photographique fondu dans le bureau (réglage : scripts/make-textures.py, GRAIN) */
   background-blend-mode: normal, overlay, normal;
 }
@@ -123,8 +126,8 @@ button {
 .gilt-text {
   color: var(--gilt);
   text-shadow:
-    0 1px 0 rgb(0 0 0 / 0.45),
-    0 -1px 0 rgb(255 236 190 / 0.18);
+    0 1px 0 rgb(40 42 22 / 0.45),
+    0 -1px 0 rgb(255 245 215 / 0.25);
 }
 
 /* ── Typographie des pages (proportionnelle à la page) ─────────────────── */
@@ -133,15 +136,6 @@ button {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-/* Filet de sécurité : une page trop remplie défile au lieu d'être coupée. */
-.page-scroll {
-  overflow-y: auto;
-  touch-action: pan-y; /* défilement vertical possible, glissement horizontal = tourner la page */
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #c9b28a transparent;
 }
 
 .page-inner {
@@ -169,7 +163,7 @@ button {
 
 .t-script-l {
   font-family: var(--font-script);
-  font-size: min(12.5cqi, 8.4cqh);
+  font-size: min(11cqi, 7.6cqh);
   line-height: 1.15;
 }
 
@@ -217,17 +211,6 @@ button {
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-}
-
-/* Lettrine dorée */
-.dropcap::first-letter {
-  float: left;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 3.4em;
-  line-height: 0.82;
-  padding: 0.06em 0.08em 0 0;
-  color: var(--color-gold-deep);
 }
 
 /* ── Livre ─────────────────────────────────────────────────────────────── */
@@ -288,7 +271,7 @@ button {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 60% 50% at 50% 42%, rgb(255 196 120 / 0.09), transparent 70%);
+  background: radial-gradient(ellipse 60% 50% at 50% 42%, rgb(255 226 170 / 0.16), transparent 70%);
   animation: candle 7s ease-in-out infinite;
   will-change: opacity;
 }
@@ -310,8 +293,8 @@ button {
   pointer-events: none;
   z-index: 4;
   box-shadow:
-    inset 0 0 min(10cqi, 60px) rgb(150 110 60 / 0.2),
-    inset 0 0 2px rgb(120 90 50 / 0.35);
+    inset 0 0 min(10cqi, 60px) rgb(150 125 75 / 0.14),
+    inset 0 0 2px rgb(130 110 70 / 0.28);
 }
 
 /* Coin qui se soulève au survol (desktop) */
@@ -362,12 +345,12 @@ button {
 /* ── Photographies ─────────────────────────────────────────────────────── */
 .photo-print {
   position: relative;
-  background: #efe5d2;
+  background: #fbf6ec;
   padding: 3.2%;
   box-shadow:
-    0 1px 1px rgb(60 40 20 / 0.25),
-    0 6px 14px -6px rgb(60 40 20 / 0.45),
-    0 18px 30px -18px rgb(60 40 20 / 0.4);
+    0 1px 1px rgb(80 65 35 / 0.2),
+    0 6px 14px -6px rgb(80 65 35 / 0.32),
+    0 18px 30px -18px rgb(80 65 35 / 0.3);
 }
 
 .photo-print img {
@@ -383,8 +366,8 @@ button {
   width: 15%;
   aspect-ratio: 1;
   max-width: 26px;
-  background: linear-gradient(135deg, #2f251c 50%, transparent 50%);
-  opacity: 0.85;
+  background: linear-gradient(135deg, var(--color-khaki-deep) 50%, transparent 50%);
+  opacity: 0.8;
   z-index: 2;
 }
 
@@ -430,9 +413,9 @@ button {
   gap: 0.6em;
   min-height: 46px;
   padding: 0.7em 1.6em;
-  background: var(--color-ink);
+  background: var(--color-khaki-deep);
   color: var(--color-ivory);
-  border: 1px solid var(--color-ink);
+  border: 1px solid var(--color-khaki-deep);
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -445,31 +428,11 @@ button {
 }
 
 .btn-ink:hover {
-  background: var(--color-brown);
+  background: var(--color-khaki);
 }
 
 .btn-ink:active {
   transform: scale(0.98);
-}
-
-.btn-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-  padding: 0.4em 0.2em;
-  color: inherit;
-  border-bottom: 1px solid currentColor;
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.78rem;
-  transition: opacity 0.25s ease;
-}
-
-.btn-line:hover {
-  opacity: 0.7;
 }
 
 /* Bouton de navigation du livre */
@@ -480,9 +443,9 @@ button {
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  color: var(--color-champagne);
-  border: 1px solid rgb(214 190 145 / 0.35);
-  background: rgb(27 22 17 / 0.4);
+  color: var(--color-khaki-deep);
+  border: 1px solid rgb(93 97 67 / 0.3);
+  background: rgb(252 248 240 / 0.55);
   transition:
     border-color 0.3s ease,
     background 0.3s ease,
@@ -490,63 +453,13 @@ button {
 }
 
 .nav-btn:hover:not(:disabled) {
-  border-color: rgb(214 190 145 / 0.8);
-  background: rgb(87 68 49 / 0.35);
+  border-color: rgb(93 97 67 / 0.7);
+  background: rgb(252 248 240 / 0.9);
 }
 
 .nav-btn:disabled {
   opacity: 0.25;
   cursor: default;
-}
-
-/* ── Formulaire ────────────────────────────────────────────────────────── */
-.field label,
-.field legend {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--page-muted);
-  margin-bottom: 0.35rem;
-}
-
-.field input[type="text"],
-.field input[type="number"],
-.field textarea {
-  width: 100%;
-  background: rgb(255 252 245 / 0.55);
-  border: 0;
-  border-bottom: 1px solid #b59d76;
-  padding: 0.55rem 0.2rem;
-  font-family: var(--font-body);
-  font-size: 1.05rem;
-  color: var(--page-ink);
-  border-radius: 0;
-}
-
-.field input:focus,
-.field textarea:focus {
-  outline: none;
-  border-bottom-color: var(--color-ink);
-  background: rgb(255 252 245 / 0.85);
-}
-
-dialog.rsvp-dialog {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  max-width: none;
-  max-height: none;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-dialog.rsvp-dialog::backdrop {
-  background: rgb(18 14 11 / 0.72);
-  backdrop-filter: blur(3px);
 }
 
 /* ── Mouvement réduit ──────────────────────────────────────────────────── */

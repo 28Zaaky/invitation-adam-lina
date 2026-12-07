@@ -32,8 +32,8 @@ export function Particles() {
     sprite.width = sprite.height = 32;
     const sctx = sprite.getContext("2d")!;
     const grad = sctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grad.addColorStop(0, "rgba(255, 228, 170, 1)");
-    grad.addColorStop(1, "rgba(255, 228, 170, 0)");
+    grad.addColorStop(0, "rgba(214, 180, 110, 1)");
+    grad.addColorStop(1, "rgba(214, 180, 110, 0)");
     sctx.fillStyle = grad;
     sctx.fillRect(0, 0, 32, 32);
 

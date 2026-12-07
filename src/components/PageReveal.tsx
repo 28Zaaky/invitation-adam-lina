@@ -5,8 +5,10 @@ import { motion, useReducedMotion, type Transition } from "framer-motion";
  * État d'apparition d'une page du livre.
  * - play   : la page est la page courante → ses éléments s'animent.
  * - instant: page déjà lue ou face d'une feuille en mouvement → rendu final direct.
+ * - after  : attente supplémentaire en secondes (page de droite d'une double page,
+ *            qui s'écrit après celle de gauche).
  */
-type RevealState = { play: boolean; instant: boolean };
+type RevealState = { play: boolean; instant: boolean; after?: number };
 
 /**
  * Rythme global des apparitions sur les pages du livre.
@@ -37,7 +39,7 @@ export function useReveal() {
       instant
         ? { duration: 0 }
         : {
-            delay: delay * PACE.delay,
+            delay: delay * PACE.delay + (ctx.after ?? 0),
             duration: duration * PACE.duration,
             ease,
           },

@@ -10,6 +10,8 @@ type Phase = "closed" | "opening" | "letter";
 type Props = { onOpenBook: () => void; onSkip: () => void };
 
 const T = wedding.texts;
+/** Papier de l'enveloppe, un ton plus beige que la lettre. */
+const ENVELOPE = "#efe3cb";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function useViewport() {
@@ -80,7 +82,7 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
   };
 
   const linerBg =
-    "radial-gradient(circle, rgb(214 190 145 / 0.32) 1px, transparent 1.6px) 0 0 / 14px 14px, radial-gradient(circle, rgb(214 190 145 / 0.18) 1px, transparent 1.6px) 7px 7px / 14px 14px, #4b3728";
+    "radial-gradient(circle, rgb(228 207 152 / 0.55) 1px, transparent 1.6px) 0 0 / 14px 14px, radial-gradient(circle, rgb(228 207 152 / 0.3) 1px, transparent 1.6px) 7px 7px / 14px 14px, #8d8f68";
 
   return (
     <RevealProvider value={{ play: true, instant: !!reduced }}>
@@ -99,10 +101,10 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
           animate={phase === "closed" ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
           transition={{ duration: phase === "closed" ? 1.6 : 0.6, delay: phase === "closed" ? 0.3 : 0 }}
         >
-          <h1 className="m-0 font-script font-normal leading-none text-[var(--color-champagne)]" style={{ fontSize: "clamp(2.8rem, min(11vw, 8.5vh), 5.4rem)" }}>
+          <h1 className="m-0 font-script font-normal leading-none text-[var(--color-khaki-deep)]" style={{ fontSize: "clamp(2.8rem, min(11vw, 8.5vh), 5.4rem)" }}>
             {coupleNames}
           </h1>
-          <p className="m-0 mt-[0.6em] font-display italic text-[var(--color-cream)]/85" style={{ fontSize: "clamp(1.05rem, 2.4vh, 1.4rem)" }}>
+          <p className="m-0 mt-[0.6em] font-display italic text-[var(--page-muted)]" style={{ fontSize: "clamp(1.05rem, 2.4vh, 1.4rem)" }}>
             {T.envelope.tagline}
           </p>
         </motion.header>
@@ -110,7 +112,7 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
         {/* Rameaux posés sur le bureau */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute text-[var(--color-gold)]"
+          className="pointer-events-none absolute text-[var(--color-khaki)]"
           style={{ left: g.left - g.W * 0.2, top: g.top - g.EH * 0.18, width: g.W * 0.5, opacity: 0.55 }}
           animate={phase === "closed" ? { rotate: [-1, 1, -1] } : { opacity: 0 }}
           transition={phase === "closed" ? { duration: 9, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }}
@@ -119,7 +121,7 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
         </motion.div>
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute text-[var(--color-gold)]"
+          className="pointer-events-none absolute text-[var(--color-khaki)]"
           style={{ left: g.left + g.W * 0.72, top: g.top + g.EH * 0.78, width: g.W * 0.48, opacity: 0.5 }}
           animate={phase === "closed" ? { rotate: [1, -1, 1] } : { opacity: 0 }}
           transition={phase === "closed" ? { duration: 10, repeat: Infinity, ease: "easeInOut" } : { duration: 0.6 }}
@@ -136,12 +138,12 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
             top: g.top + 14,
             width: g.W + 40,
             height: g.EH + 30,
-            background: "radial-gradient(closest-side, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.25) 60%, transparent)",
+            background: "radial-gradient(closest-side, rgb(90 75 45 / 0.34), rgb(90 75 45 / 0.14) 60%, transparent)",
           }}
         />
 
         {/* Dos de l'enveloppe + doublure */}
-        <div className="env-part paper absolute" style={{ left: g.left, top: g.top, width: g.W, height: g.EH, zIndex: 1, borderRadius: 3 }}>
+        <div className="env-part paper absolute" style={{ left: g.left, top: g.top, width: g.W, height: g.EH, zIndex: 1, borderRadius: 3, backgroundColor: ENVELOPE }}>
           <div className="absolute inset-x-[3%] top-[3%] h-[70%]" style={{ background: linerBg, clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%)" }} />
           <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgb(60 40 20 / 0.25), transparent 50%)" }} />
         </div>
@@ -168,7 +170,7 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
         <div className="env-part pointer-events-none absolute" style={{ left: g.left, top: g.top, width: g.W, height: g.EH, zIndex: 3 }} aria-hidden>
           <div
             className="paper absolute inset-0"
-            style={{ clipPath: "polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%)", borderRadius: 3 }}
+            style={{ clipPath: "polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%)", borderRadius: 3, backgroundColor: ENVELOPE }}
           />
           <svg viewBox="0 0 100 68" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
             <defs>
@@ -196,7 +198,7 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
           style={{ left: g.left, top: g.top, width: g.W, height: g.EH * 0.6, zIndex: 4, transformOrigin: "50% 0%" }}
           aria-hidden
         >
-          <div className="face paper" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }}>
+          <div className="face paper" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", backgroundColor: ENVELOPE }}>
             <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgb(255 250 240 / 0.25), rgb(90 60 30 / 0.12))" }} />
           </div>
           <div className="face face-back" style={{ background: linerBg, clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }} />
@@ -218,18 +220,18 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
           animate={{ opacity: phase === "closed" ? 1 : 0 }}
           transition={{ duration: 1, delay: phase === "closed" ? 1.4 : 0 }}
         >
-          <p className="t-caps m-0 text-[0.7rem] text-[var(--color-champagne)]/80" style={{ letterSpacing: "0.24em" }}>
+          <p className="t-caps m-0 text-[0.7rem] text-[var(--color-gold-deep)]" style={{ letterSpacing: "0.24em" }}>
             {touch ? T.envelope.hintTouch : T.envelope.hint}
           </p>
           {phase === "closed" && (
-            <button type="button" onClick={onSkip} className="min-h-11 font-display text-[0.95rem] italic text-[var(--color-cream)]/55 underline decoration-[var(--color-gold)]/50 underline-offset-4 transition-colors hover:text-[var(--color-cream)]">
+            <button type="button" onClick={onSkip} className="min-h-11 font-display text-[0.95rem] italic text-[var(--color-ink)]/60 underline decoration-[var(--color-gold)]/60 underline-offset-4 transition-colors hover:text-[var(--color-ink)]">
               Accéder directement à l'invitation
             </button>
           )}
         </motion.div>
 
         {wedding.isDemo && phase === "closed" && (
-          <p style={{ bottom: "calc(12px + env(safe-area-inset-bottom))" }} className="absolute inset-x-0 m-0 px-6 text-center text-[0.72rem] italic text-[var(--color-cream)]/35">
+          <p style={{ bottom: "calc(12px + env(safe-area-inset-bottom))" }} className="absolute inset-x-0 m-0 px-6 text-center text-[0.72rem] italic text-[var(--color-ink)]/45">
             {wedding.demoNotice}
           </p>
         )}
@@ -259,8 +261,8 @@ function Letter({
     <div className="relative h-full w-full" style={{ fontSize: g.font, color: "var(--page-ink)" }}>
       {/* moitié haute */}
       <div
-        className="paper page-age absolute inset-x-0 top-0 flex flex-col items-center text-center"
-        style={{ height: g.LH, padding: pad, boxShadow: "0 1px 0 rgb(120 90 50 / 0.25), 0 20px 40px -20px rgb(0 0 0 / 0.6)" }}
+        className="paper page-age absolute inset-x-0 top-0 flex flex-col items-center justify-center text-center"
+        style={{ height: g.LH, padding: pad, boxShadow: "0 1px 0 rgb(120 100 60 / 0.22), 0 20px 40px -20px rgb(80 65 35 / 0.4)" }}
       >
         <Monogram size={`${Math.round(g.LW * 0.15)}px`} />
         <p className="m-0 mt-[0.5em] font-display text-[1.12em] italic">{T2.salutation}</p>
@@ -277,7 +279,7 @@ function Letter({
       >
         <div
           className="face paper page-age flex flex-col items-center justify-center text-center"
-          style={{ padding: pad, boxShadow: "0 24px 50px -18px rgb(0 0 0 / 0.65)" }}
+          style={{ padding: pad, boxShadow: "0 24px 50px -18px rgb(80 65 35 / 0.42)" }}
         >
           {/* pli central */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[10%]" style={{ background: "linear-gradient(180deg, rgb(90 60 30 / 0.18), transparent)" }} />

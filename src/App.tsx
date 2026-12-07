@@ -43,7 +43,7 @@ export default function App() {
             role="status"
             aria-label="Chargement de l'invitation"
           >
-            <Monogram size="84px" tone="gilt" />
+            <Monogram size="84px" />
           </motion.div>
         )}
 
@@ -52,7 +52,7 @@ export default function App() {
             key="envelope"
             onOpenBook={() => setScene("book")}
             onSkip={() => {
-              setOpenAt(firstPageOfChapter(5));
+              setOpenAt(firstPageOfChapter(1));
               setScene("book");
             }}
           />

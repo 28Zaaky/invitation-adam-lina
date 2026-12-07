@@ -20,14 +20,7 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "public", "photos")
 
 # (gauche, haut, droite, bas) en fractions de l'image, miroir horizontal
 CROPS = {
-    "adam-enfant":      ((0.10, 0.12, 0.90, 0.74), False),
-    "lina-enfant":      ((0.10, 0.08, 0.90, 0.77), False),
-    "adam-adulte":      ((0.03, 0.06, 0.97, 0.86), True),
-    "lina-adulte":      ((0.06, 0.06, 0.94, 0.85), False),
-    "couple-promenade": ((0.10, 0.06, 0.90, 0.76), False),
-    "couple-plage":     ((0.07, 0.04, 0.93, 0.90), False),
-    "couple-danse":     ((0.04, 0.04, 0.96, 0.92), False),
-    "couple-plage-2":   ((0.06, 0.07, 0.95, 0.90), False),
+    "enfance": ((0.15, 0.12, 0.85, 0.78), False),
 }
 
 SHADOW = (41, 32, 24)      # encre chaude

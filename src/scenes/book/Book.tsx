@@ -27,7 +27,7 @@ function PageSurface({
   return (
     <div className={`paper page page-age ${gutter}`}>
       {index !== null && pages[index] && (
-        <RevealProvider value={{ play, instant }}>{pages[index].render()}</RevealProvider>
+        <RevealProvider value={{ play, instant, after: side === "right" ? 1.5 : 0 }}>{pages[index].render()}</RevealProvider>
       )}
     </div>
   );
@@ -42,7 +42,7 @@ function CoverFront() {
         className="absolute inset-y-0 left-0 w-[7%]"
         style={{
           background:
-            "linear-gradient(90deg, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.1) 55%, rgb(255 230 190 / 0.08) 75%, rgb(0 0 0 / 0.25))",
+            "linear-gradient(90deg, rgb(30 32 15 / 0.35), rgb(30 32 15 / 0.08) 55%, rgb(255 240 200 / 0.1) 75%, rgb(30 32 15 / 0.2))",
         }}
       />
       {/* reflets de lumière */}
@@ -50,7 +50,7 @@ function CoverFront() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 30% 20%, rgb(255 225 180 / 0.12), transparent 70%), linear-gradient(180deg, transparent 70%, rgb(0 0 0 / 0.25))",
+            "radial-gradient(ellipse 80% 60% at 30% 20%, rgb(255 245 220 / 0.18), transparent 70%), linear-gradient(180deg, transparent 70%, rgb(40 42 20 / 0.18))",
         }}
       />
       <RevealProvider value={{ play: true, instant: true }}>
@@ -64,9 +64,8 @@ function CoverFront() {
             />
           ))}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-[6%] text-center" style={{ containerType: "size" }}>
-            <span className="t-caps gilt-text text-[length:min(4cqi,2.8cqh)]">Il était une fois</span>
-            <Monogram size="52%" tone="gilt" />
-            <span className="gilt-text font-script text-[length:min(12cqi,8cqh)] leading-none">
+            <Monogram size="54%" tone="gilt" />
+            <span className="gilt-text font-script text-[length:min(10.5cqi,7.5cqh)] leading-none">
               {wedding.couple.partner1} &amp; {wedding.couple.partner2}
             </span>
           </div>
@@ -112,7 +111,7 @@ function Leaf({
         {front}
         <motion.div
           className="pointer-events-none absolute inset-0"
-          style={{ opacity: frontShade, background: "linear-gradient(to left, rgb(40 25 10 / 0.9), rgb(40 25 10 / 0.35))" }}
+          style={{ opacity: frontShade, background: "linear-gradient(to left, rgb(70 58 32 / 0.72), rgb(70 58 32 / 0.26))" }}
         />
         <motion.div
           className="pointer-events-none absolute inset-0"
@@ -123,7 +122,7 @@ function Leaf({
         {back}
         <motion.div
           className="pointer-events-none absolute inset-0"
-          style={{ opacity: backShade, background: "linear-gradient(to right, rgb(40 25 10 / 0.9), rgb(40 25 10 / 0.35))" }}
+          style={{ opacity: backShade, background: "linear-gradient(to right, rgb(70 58 32 / 0.72), rgb(70 58 32 / 0.26))" }}
         />
         <motion.div
           className="pointer-events-none absolute inset-0"
@@ -139,7 +138,7 @@ const edgeStack = (sheets: number, dir: 1 | -1) => {
   const n = Math.max(1, Math.min(6, Math.round(sheets)));
   return Array.from({ length: n }, (_, i) => {
     const d = i + 1;
-    const c = i % 2 ? "#cdbb98" : "#eadfc8";
+    const c = i % 2 ? "#d6c8a8" : "#f0e7d4";
     return `${dir * d}px ${d * 0.6}px 0 ${c}`;
   }).join(", ");
 };
@@ -281,7 +280,7 @@ export function Book({
           right: -30,
           top: "6%",
           bottom: "-6%",
-          background: "radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.22) 60%, transparent)",
+          background: "radial-gradient(closest-side, rgb(90 75 45 / 0.34), rgb(90 75 45 / 0.14) 60%, transparent)",
         }}
       />
 
@@ -300,7 +299,7 @@ export function Book({
             width: W + o + (spread ? 0 : 2),
             height: H + 2 * o,
             borderRadius: "2px 6px 6px 2px",
-            boxShadow: "0 2px 0 #2b1d12, 0 18px 40px -12px rgb(0 0 0 / 0.7)",
+            boxShadow: "0 2px 0 var(--leather-edge), 0 18px 40px -14px rgb(80 65 35 / 0.45)",
           }}
         />
         {/* téléphone : plat avant et page de gauche, qui sortent de l'écran */}
@@ -310,7 +309,7 @@ export function Book({
               className="leather absolute"
               style={{ left: -o, top: -o, width: W + o, height: H + 2 * o, borderRadius: "6px 2px 2px 6px" }}
             />
-            <div aria-hidden className="absolute inset-0" style={{ background: "#e6d9bf", boxShadow: edgeStack(readLeft, -1) }} />
+            <div aria-hidden className="absolute inset-0" style={{ background: "#ece2cd", boxShadow: edgeStack(readLeft, -1) }} />
             <div aria-hidden className="absolute inset-0">
               <PageSurface index={leftIdx >= 0 ? leftIdx : null} side="left" play={false} instant />
             </div>
@@ -330,27 +329,27 @@ export function Book({
               width: W + o,
               height: H + 2 * o,
               borderRadius: "6px 2px 2px 6px",
-              boxShadow: "0 18px 40px -12px rgb(0 0 0 / 0.7)",
+              boxShadow: "0 18px 40px -14px rgb(80 65 35 / 0.45)",
             }}
           />
         )}
 
         {/* papier continu sous la reliure : aucune fente sombre entre les deux pages */}
         {(spread || opened) && (
-          <div aria-hidden className="absolute" style={{ left: (spread ? W : 0) - 2, top: 0, width: 4, height: H, background: "#e9dcc3" }} />
+          <div aria-hidden className="absolute" style={{ left: (spread ? W : 0) - 2, top: 0, width: 4, height: H, background: "#f1e8d6" }} />
         )}
 
         {/* tranche des pages */}
         <div
           aria-hidden
           className="absolute"
-          style={{ left: spread ? W : 0, top: 0, width: W, height: H, background: "#e6d9bf", boxShadow: edgeStack(remainingRight, 1) }}
+          style={{ left: spread ? W : 0, top: 0, width: W, height: H, background: "#ece2cd", boxShadow: edgeStack(remainingRight, 1) }}
         />
         {showLeftBoard && (
           <div
             aria-hidden
             className="absolute"
-            style={{ left: 0, top: 0, width: W, height: H, background: "#e6d9bf", boxShadow: edgeStack(readLeft, -1) }}
+            style={{ left: 0, top: 0, width: W, height: H, background: "#ece2cd", boxShadow: edgeStack(readLeft, -1) }}
           />
         )}
 
