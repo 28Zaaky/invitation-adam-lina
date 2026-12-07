@@ -6,3 +6,6 @@ dist
 
 # brief interne
 roadmap.txt
+.admin/
+server/.data/
+__pycache__/

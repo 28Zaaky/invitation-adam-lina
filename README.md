@@ -110,46 +110,52 @@ Sous le faire-part (dernière page), chaque famille remplit le **carton réponse
 nombre de personnes présentes, puis le prénom et le nom de chacune. Le bouton « Confirmer ma
 présence » du faire-part descend directement jusqu'au formulaire.
 
-Tant qu'aucun service n'est relié, le formulaire l'indique clairement et **n'envoie ni
-n'enregistre aucune réponse**.
+### Où vont les réponses
 
-### Solution conseillée : Google Sheets (gratuit, illimité, une ligne par famille)
+Dans une base de données (SQLite) sur l'hébergement IONOS, via une petite API PHP :
 
-Résultat : une feuille avec les colonnes `Date | Famille | Nombre | Personnes présentes`,
-puis une colonne par personne. Le total des invités se calcule d'un coup (`=SOMME(C:C)`).
+| Élément | Emplacement |
+|---|---|
+| API | `server/api.php` → dossier `mariage-cc` du serveur, servi par **mariage.trendandly.com** |
+| Base et configuration | dossier `mariage-cc-data` du serveur (hors web, jamais écrasé par un déploiement) |
+| Adresse appelée par le site | `rsvp.endpoint` dans `src/config/wedding.ts` |
 
-1. Avec le compte Google des mariés, créez une feuille vide sur [sheets.new](https://sheets.new),
-   par exemple « Confirmations mariage ».
-2. Menu **Extensions → Apps Script**. Effacez le contenu et collez celui du fichier
-   [`scripts/google-sheets-rsvp.gs`](scripts/google-sheets-rsvp.gs). Enregistrez (icône disquette).
-3. **Déployer → Nouveau déploiement** → roue dentée → **Application Web**.
-   - Exécuter en tant que : **moi**
-   - Qui a accès : **tout le monde**
+Protections : piège à robots, limite de 10 envois par heure et par connexion, longueurs et nombre
+de personnes contrôlés, adresses IP jamais stockées en clair.
 
-   Cliquez sur **Déployer**, autorisez l'accès (Google affiche un avertissement « application
-   non validée » : *Paramètres avancés → Accéder au projet*, c'est votre propre script).
-4. Copiez l'**URL de l'application Web** (elle se termine par `/exec`) et collez-la dans
-   `src/config/wedding.ts` :
+### Espace des mariés
 
-   ```ts
-   rsvp: {
-     provider: "google-apps-script",
-     endpoint: "https://script.google.com/macros/s/…/exec",
-     ...
-   }
-   ```
+**`https://28zaaky.github.io/invitation-chahinez-chadi/#admin`** (page invisible pour les invités).
 
-5. Republiez le site, puis envoyez une réponse d'essai : une ligne doit apparaître dans la feuille
-   (supprimez-la ensuite).
+- Connexion par mot de passe (session de 12 heures, 8 essais par quart d'heure).
+- Totaux : familles, personnes, dernière réponse.
+- Vue **par famille** (chaque famille et ses membres, signalement des familles qui ont répondu
+  deux fois, suppression d'une réponse) et vue **tous les invités** (liste alphabétique).
+- Recherche par famille ou par invité, **export Excel** (une ligne par invité).
 
-Si vous modifiez plus tard le script, refaites **Déployer → Gérer les déploiements → modifier →
-Nouvelle version** : l'URL reste la même.
+### Commandes (depuis ce dossier)
 
-### Autre solution : Formspree (réponses par e-mail)
+```bash
+py scripts/deploy-api.py check      # état des dossiers sur le serveur
+py scripts/deploy-api.py deploy     # après une modification de server/api.php
+py scripts/deploy-api.py password   # nouveau mot de passe admin, écrit dans .admin/ADMIN.txt
+py scripts/deploy-api.py backup     # copie de la base dans .admin/backups/
+```
 
-1. Créez un compte sur [formspree.io](https://formspree.io) (gratuit : 50 réponses par mois).
-2. Créez un formulaire et copiez son adresse (`https://formspree.io/f/abcdwxyz`).
-3. Dans `wedding.ts` : `provider: "formspree"` et `endpoint: "https://formspree.io/f/abcdwxyz"`.
+`init` a déjà été lancé (il refuse de recommencer pour ne jamais effacer les réponses).
+
+### Sous-domaine (une seule fois, dans le panneau IONOS)
+
+Domaines & SSL → trendandly.com → **Créer un sous-domaine** `mariage`, puis le relier au
+dossier **`/mariage-cc`** et activer le certificat SSL. Vérification :
+`https://mariage.trendandly.com/api.php` doit répondre `{"error":"Action inconnue."}`.
+
+### Tester en local
+
+```bash
+RSVP_DATA=server/.data php -S 127.0.0.1:8099 -t server   # avec un server/.data/config.php de test
+VITE_RSVP_API=http://127.0.0.1:8099/api.php npm run dev
+```
 
 ## 5. Publier gratuitement sur GitHub Pages
 
@@ -239,7 +245,9 @@ src/components/             éléments réutilisables : photo, sceau, ornements,
 src/lib/                    formatage des dates, mise en page du livre
 src/styles/index.css        couleurs, polices, matières (papier, toile de couverture)
 src/assets/textures/        textures générées (papier, toile, grain du fond)
-scripts/                    préparation des photos, des textures et du PDF (Python)
+scripts/                    photos, textures, PDF et déploiement de l'API (Python)
+server/                     API PHP des confirmations (IONOS)
+src/admin/                  espace des mariés (#admin)
 .github/workflows/          publication automatique sur GitHub Pages
 ```
 

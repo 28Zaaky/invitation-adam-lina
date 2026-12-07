@@ -41,16 +41,13 @@ export const wedding = {
 
   rsvp: {
     /**
-     * Où partent les confirmations de présence :
-     * "google-apps-script" → une ligne par famille dans une feuille Google Sheets (recommandé, voir README).
-     * "formspree"          → par e-mail via formspree.io (voir README).
-     * "demo"               → rien n'est envoyé.
-     * Tant que `endpoint` est vide, le formulaire l'indique clairement et n'envoie rien.
+     * Les confirmations sont enregistrées dans la base de données de l'hébergement IONOS
+     * (dossier server/, déployé par scripts/deploy-api.py) et consultées dans l'espace
+     * des mariés : adresse du site suivie de #admin.
+     * Laisser `endpoint` vide désactive l'envoi (le formulaire l'indique clairement).
      */
-    provider: "google-apps-script" as "demo" | "formspree" | "google-apps-script",
-    /** URL de l'application Web Google Apps Script (ou du formulaire Formspree). */
-    endpoint: "",
-    /** Nombre maximum de personnes par famille. */
+    endpoint: "https://mariage.trendandly.com/api.php",
+    /** Nombre maximum de personnes par famille (identique à MAX_GUESTS dans server/api.php). */
     maxGuests: 12,
   },
 

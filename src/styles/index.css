@@ -637,6 +637,119 @@ button {
   line-height: 44px;
 }
 
+/* ── Espace des mariés (#admin) ────────────────────────────────────────── */
+.admin {
+  background:
+    url("../assets/textures/grain.webp") 0 0 / 256px,
+    linear-gradient(180deg, #f6efe2, #ece2cf);
+  background-blend-mode: overlay, normal;
+  color: var(--page-ink);
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-card {
+  background: var(--page-bg);
+  border: 1px solid rgb(185 155 95 / 0.45);
+  box-shadow: 0 10px 30px -22px rgb(60 48 25 / 0.5);
+}
+
+.admin-btn,
+.admin-tabs button {
+  min-height: 42px;
+  padding: 0.5em 1.1em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-khaki-deep);
+  border: 1px solid rgb(82 86 57 / 0.4);
+  background: rgb(252 248 239 / 0.7);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.admin-btn:hover:not(:disabled) {
+  background: var(--color-khaki-deep);
+  color: var(--color-ivory);
+}
+
+.admin-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.admin-tabs {
+  display: inline-flex;
+}
+
+.admin-tabs button + button {
+  border-left: 0;
+}
+
+.admin-tabs button[aria-selected="true"] {
+  background: var(--color-khaki-deep);
+  color: var(--color-ivory);
+}
+
+.admin-search {
+  min-height: 42px;
+  padding: 0.4em 0.8em;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--page-ink);
+  background: rgb(252 248 239 / 0.85);
+  border: 1px solid rgb(82 86 57 / 0.3);
+}
+
+.admin-search:focus {
+  outline: none;
+  border-color: var(--color-khaki-deep);
+}
+
+.admin-count {
+  min-width: 2.2em;
+  padding: 0.1em 0.5em;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-ivory);
+  background: var(--color-khaki);
+}
+
+.admin-link {
+  min-height: 36px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--page-muted);
+  border-bottom: 1px solid currentColor;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.admin-table th {
+  padding: 0.8em 1em;
+  text-align: left;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold-deep);
+  border-bottom: 1px solid rgb(185 155 95 / 0.5);
+}
+
+.admin-table td {
+  padding: 0.6em 1em;
+  border-bottom: 1px solid rgb(185 155 95 / 0.2);
+}
+
 /* ── Mouvement réduit ──────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

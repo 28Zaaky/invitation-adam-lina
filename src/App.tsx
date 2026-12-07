@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Monogram } from "./components/Ornaments";
 import { Particles } from "./components/Particles";
 import { EnvelopeScene } from "./scenes/EnvelopeScene";
@@ -7,6 +7,19 @@ import { BookScene } from "./scenes/book/BookScene";
 import { pages } from "./scenes/book/pages";
 
 type Scene = "loading" | "envelope" | "book";
+
+/** Espace des mariés : chargé seulement à l'adresse #admin, jamais pour les invités. */
+const AdminScene = lazy(() => import("./admin/AdminScene").then((m) => ({ default: m.AdminScene })));
+
+function useAdminRoute() {
+  const [admin, setAdmin] = useState(() => location.hash === "#admin");
+  useEffect(() => {
+    const on = () => setAdmin(location.hash === "#admin");
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return admin;
+}
 
 /** Attend les polices (au plus 1,8 s) pour éviter tout saut de texte. */
 function useFontsReady() {
@@ -20,6 +33,17 @@ function useFontsReady() {
 }
 
 export default function App() {
+  const admin = useAdminRoute();
+  if (admin)
+    return (
+      <Suspense fallback={null}>
+        <AdminScene />
+      </Suspense>
+    );
+  return <Invitation />;
+}
+
+function Invitation() {
   const fontsReady = useFontsReady();
   const [scene, setScene] = useState<Scene>("loading");
   const [openAt, setOpenAt] = useState<number | undefined>(undefined);

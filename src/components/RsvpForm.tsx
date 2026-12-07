@@ -14,6 +14,7 @@ export function RsvpForm() {
   const ids = useId();
   const live = rsvpIsLive();
   const [family, setFamily] = useState("");
+  const [trap, setTrap] = useState("");
   const [guests, setGuests] = useState<string[]>([""]);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<RsvpResult | null>(null);
@@ -26,7 +27,7 @@ export function RsvpForm() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSending(true);
-    const res = await submitRsvp({ family: family.trim(), guests: guests.map((g) => g.trim()) });
+    const res = await submitRsvp({ family: family.trim(), guests: guests.map((g) => g.trim()), trap });
     setSending(false);
     setResult(res);
   };
@@ -68,6 +69,16 @@ export function RsvpForm() {
         </div>
       ) : (
         <form className="rsvp-form mt-[1.4em] grid gap-[1.1em]" onSubmit={onSubmit} data-no-flip>
+          {/* piège à robots : invisible pour les invités */}
+          <input
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            autoComplete="off"
+            name="site"
+            value={trap}
+            onChange={(e) => setTrap(e.target.value)}
+          />
           <div className="field">
             <label htmlFor={`${ids}-family`}>{T.family}</label>
             <input
