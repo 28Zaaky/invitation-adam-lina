@@ -117,6 +117,15 @@ button {
   color: var(--page-ink);
 }
 
+/* Papier coton de la lettre : plus clair et plus doux que les pages du livre */
+.letter-paper {
+  background-color: #fefbf4;
+  background-image: url("../assets/textures/paper.webp");
+  background-size: 420px;
+  background-blend-mode: soft-light;
+  color: var(--page-ink);
+}
+
 .leather {
   background-color: var(--leather);
   background-image: url("../assets/textures/leather.webp");
@@ -462,6 +471,34 @@ button {
 
 .btn-line:hover {
   opacity: 0.7;
+}
+
+/* Bouton au trait fin (lettre) */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.7em 1.9em;
+  background: transparent;
+  color: var(--color-khaki-deep);
+  border: 1px solid rgb(82 86 57 / 0.55);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.76rem;
+  transition:
+    background 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.btn-outline:hover,
+.btn-outline:focus-visible {
+  background: var(--color-khaki-deep);
+  border-color: var(--color-khaki-deep);
+  color: var(--color-ivory);
 }
 
 /* Bouton de navigation du livre */

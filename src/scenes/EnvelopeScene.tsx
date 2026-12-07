@@ -2,7 +2,7 @@ import { motion, useAnimate, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { wedding } from "../config/wedding";
 import { coupleNames } from "../lib/format";
-import { Divider, Monogram, Sprig } from "../components/Ornaments";
+import { Corner, Divider, Rosette, Sprig } from "../components/Ornaments";
 import { RevealProvider } from "../components/PageReveal";
 import { WaxSeal } from "../components/WaxSeal";
 
@@ -241,6 +241,29 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
 }
 
 /* ── La lettre pliée en deux ──────────────────────────────────────────── */
+
+/** Bord frangé d'un papier coton : contour légèrement irrégulier, calculé une fois.
+    Le côté du pli reste droit. */
+function deckle(fold: "top" | "bottom", seed: number) {
+  let n = seed;
+  const rnd = () => ((n = (n * 9301 + 49297) % 233280) / 233280);
+  const j = () => (rnd() * 0.55).toFixed(2); // retrait vers l'intérieur, en %
+  const pts: string[] = [];
+  const steps = 40;
+  // haut (gauche → droite)
+  for (let k = 0; k <= steps; k++) pts.push(`${(k * 100) / steps}% ${fold === "top" ? 0 : j()}%`);
+  // droite (haut → bas)
+  for (let k = 1; k < steps; k++) pts.push(`calc(100% - ${j()}%) ${(k * 100) / steps}%`);
+  // bas (droite → gauche)
+  for (let k = steps; k >= 0; k--) pts.push(`${(k * 100) / steps}% ${fold === "bottom" ? "100%" : `calc(100% - ${j()}%)`}`);
+  // gauche (bas → haut)
+  for (let k = steps - 1; k > 0; k--) pts.push(`${j()}% ${(k * 100) / steps}%`);
+  return `polygon(${pts.join(", ")})`;
+}
+
+const LETTER_TOP = deckle("bottom", 7);
+const LETTER_BOTTOM = deckle("top", 31);
+
 function Letter({
   g,
   phase,
@@ -256,48 +279,67 @@ function Letter({
   useEffect(() => {
     if (ready) ctaRef.current?.focus({ preventScroll: true });
   }, [ready]);
-  const pad = `${Math.round(g.LH * 0.09)}px ${Math.round(g.LW * 0.08)}px`;
+  const pad = `${Math.round(g.LH * 0.11)}px ${Math.round(g.LW * 0.11)}px`;
+  // cadre doré continu sur les deux volets : ouvert du côté du pli
+  const inset = Math.round(g.LW * 0.045);
+  const line = "1px solid rgb(185 155 95 / 0.75)";
+  const corner = Math.round(g.LW * 0.12);
   return (
     <div className="relative h-full w-full" style={{ fontSize: g.font, color: "var(--page-ink)" }}>
-      {/* moitié haute */}
+      {/* ombres portées (le papier découpé ne peut pas porter d'ombre lui-même) */}
+      <div aria-hidden className="absolute inset-x-[1%] top-[0.5%]" style={{ height: g.LH, boxShadow: "0 18px 36px -18px rgb(60 48 25 / 0.45)" }} />
+
+      {/* volet haut */}
       <div
-        className="paper page-age absolute inset-x-0 top-0 flex flex-col items-center justify-center text-center"
-        style={{ height: g.LH, padding: pad, boxShadow: "0 1px 0 rgb(120 100 60 / 0.22), 0 20px 40px -20px rgb(80 65 35 / 0.4)" }}
+        className="letter-paper absolute inset-x-0 top-0 flex flex-col items-center justify-center text-center"
+        style={{ height: g.LH, padding: pad, clipPath: LETTER_TOP }}
       >
-        <Monogram size={`${Math.round(g.LW * 0.15)}px`} />
-        <p className="m-0 mt-[0.5em] font-display text-[1.12em] italic">{T2.salutation}</p>
-        <p className="m-0 mt-[0.5em] leading-[1.5]" style={{ textWrap: "pretty" }}>
+        <div aria-hidden className="pointer-events-none absolute" style={{ inset: `${inset}px ${inset}px 0`, borderTop: line, borderLeft: line, borderRight: line }} />
+        <Corner className="absolute text-[var(--color-gold)]" style={{ left: inset - 2, top: inset - 2, width: corner }} />
+        <Corner className="absolute text-[var(--color-gold)]" style={{ right: inset - 2, top: inset - 2, width: corner, transform: "scaleX(-1)" }} />
+        {/* pli : léger creux au bas du volet */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%]" style={{ background: "linear-gradient(0deg, rgb(120 95 55 / 0.12), transparent)" }} />
+
+        <div className="flex w-[52%] items-center justify-center text-[var(--color-khaki)]" aria-hidden>
+          <Sprig length={140} bend={0.12} leaves={5} className="w-1/2" style={{ transform: "scaleX(-1)" }} />
+          <Rosette className="mx-[-5%] w-[18%] shrink-0 text-[var(--color-gold)]" />
+          <Sprig length={140} bend={0.12} leaves={5} className="w-1/2" />
+        </div>
+        <p className="m-0 mt-[0.55em] font-script text-[1.7em] leading-[1.1] text-[var(--color-khaki-deep)]">{T2.salutation}</p>
+        <p className="m-0 mt-[0.6em] max-w-[30ch] font-display text-[1.14em] italic leading-[1.5]" style={{ textWrap: "balance" }}>
           {T2.body}
         </p>
       </div>
 
-      {/* moitié basse, repliée derrière au départ */}
+      {/* volet bas, replié derrière au départ */}
       <motion.div
         className="fold preserve-3d absolute inset-x-0"
         style={{ top: g.LH, height: g.LH, transformOrigin: "50% 0%" }}
         initial={{ rotateX: 178 }}
       >
-        <div
-          className="face paper page-age flex flex-col items-center justify-center text-center"
-          style={{ padding: pad, boxShadow: "0 24px 50px -18px rgb(80 65 35 / 0.42)" }}
-        >
-          {/* pli central */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[10%]" style={{ background: "linear-gradient(180deg, rgb(90 60 30 / 0.18), transparent)" }} />
-          <p className="m-0 font-script text-[2.3em] leading-none">{T2.signature}</p>
-          <Divider className="mt-[0.8em] w-[38%] text-[var(--color-gold)]" />
+        <div aria-hidden className="face" style={{ inset: "0 1% 0.5%", boxShadow: "0 26px 48px -20px rgb(60 48 25 / 0.5)" }} />
+        <div className="face letter-paper flex flex-col items-center justify-center text-center" style={{ padding: pad, clipPath: LETTER_BOTTOM }}>
+          <div aria-hidden className="pointer-events-none absolute" style={{ inset: `0 ${inset}px ${inset}px`, borderBottom: line, borderLeft: line, borderRight: line }} />
+          <Corner className="absolute text-[var(--color-gold)]" style={{ left: inset - 2, bottom: inset - 2, width: corner, transform: "scaleY(-1)" }} />
+          <Corner className="absolute text-[var(--color-gold)]" style={{ right: inset - 2, bottom: inset - 2, width: corner, transform: "scale(-1)" }} />
+          {/* pli : ombre douce sous l'arête */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[16%]" style={{ background: "linear-gradient(180deg, rgb(120 95 55 / 0.16), transparent)" }} />
+
+          <p className="m-0 font-script text-[2.3em] leading-none text-[var(--color-khaki-deep)]">{T2.signature}</p>
+          <Divider className="mt-[0.7em] w-[34%] text-[var(--color-gold)]" />
           <motion.div
-            className="mt-[1.3em]"
+            className="mt-[1.4em]"
             initial={{ opacity: 0, y: 6 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-            transition={{ duration: 0.5, delay: 0.05 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
-            <button ref={ctaRef} type="button" className="btn-ink" onClick={onOpenBook} disabled={!ready}>
+            <button ref={ctaRef} type="button" className="btn-outline" onClick={onOpenBook} disabled={!ready}>
               {T2.cta}
             </button>
           </motion.div>
         </div>
-        <div className="face face-back paper" style={{ transform: "rotateX(180deg) translateZ(1px)" }}>
-          <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgb(90 60 30 / 0.16), transparent 30%)" }} />
+        <div className="face face-back letter-paper" style={{ transform: "rotateX(180deg) translateZ(1px)", clipPath: LETTER_BOTTOM }}>
+          <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgb(120 95 55 / 0.14), transparent 35%)" }} />
         </div>
       </motion.div>
     </div>
