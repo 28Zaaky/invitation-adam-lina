@@ -42,11 +42,11 @@ export const wedding = {
   rsvp: {
     /**
      * Les confirmations sont enregistrées dans la base de données de l'hébergement IONOS
-     * (dossier server/, déployé par scripts/deploy-api.py) et consultées dans l'espace
+     * (server/api.php, publiée avec le site par scripts/deploy.py) et consultées dans l'espace
      * des mariés : adresse du site suivie de #admin.
      * Laisser `endpoint` vide désactive l'envoi (le formulaire l'indique clairement).
      */
-    endpoint: "https://mariage.trendandly.com/api.php",
+    endpoint: "https://chahinez-chadi.invitation.trendandly.com/api.php",
     /** Nombre maximum de personnes par famille (identique à MAX_GUESTS dans server/api.php). */
     maxGuests: 12,
   },

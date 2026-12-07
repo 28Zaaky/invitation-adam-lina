@@ -7,8 +7,7 @@ enveloppe, lit une lettre, puis feuillette le livre de votre histoire jusqu'au f
 (initiales et prénoms) → sommaire → *Il était une fois…* avec la photo d'enfance des mariés → le faire-part,
 suivi du carton réponse.
 
-Le site est entièrement statique : pas de serveur, pas de base de données, pas d'abonnement.
-Il se publie gratuitement sur GitHub Pages.
+Il est publié sur l'hébergement IONOS, avec une petite API PHP pour les réponses.
 
 ---
 
@@ -18,7 +17,7 @@ Il se publie gratuitement sur GitHub Pages.
 2. [Modifier les textes et les informations](#2-modifier-les-textes-et-les-informations)
 3. [Remplacer les photographies](#3-remplacer-les-photographies)
 4. [Recevoir les réponses des invités](#4-recevoir-les-réponses-des-invités)
-5. [Publier gratuitement sur GitHub Pages](#5-publier-gratuitement-sur-github-pages)
+5. [Publier](#5-publier)
 6. [Navigation et accessibilité](#6-navigation-et-accessibilité)
 7. [Structure du projet](#7-structure-du-projet)
 
@@ -110,45 +109,29 @@ Sous le faire-part (dernière page), chaque famille remplit le **carton réponse
 nombre de personnes présentes, puis le prénom et le nom de chacune. Le bouton « Confirmer ma
 présence » du faire-part descend directement jusqu'au formulaire.
 
-### Où vont les réponses
-
-Dans une base de données (SQLite) sur l'hébergement IONOS, via une petite API PHP :
-
-| Élément | Emplacement |
-|---|---|
-| API | `server/api.php` → dossier `mariage-cc` du serveur, servi par **mariage.trendandly.com** |
-| Base et configuration | dossier `mariage-cc-data` du serveur (hors web, jamais écrasé par un déploiement) |
-| Adresse appelée par le site | `rsvp.endpoint` dans `src/config/wedding.ts` |
+Les réponses sont enregistrées dans une base de données (SQLite) sur l'hébergement IONOS, par la
+petite API `server/api.php`, publiée avec le site (voir section 5). La base et la configuration
+sont dans le dossier `chahinez-chadi-data` du serveur : hors du site public, jamais écrasées par
+une publication.
 
 Protections : piège à robots, limite de 10 envois par heure et par connexion, longueurs et nombre
 de personnes contrôlés, adresses IP jamais stockées en clair.
 
 ### Espace des mariés
 
-**`https://28zaaky.github.io/invitation-chahinez-chadi/#admin`** (page invisible pour les invités).
+**`https://chahinez-chadi.invitation.trendandly.com/#admin`** (page invisible pour les invités).
 
 - Connexion par mot de passe (session de 12 heures, 8 essais par quart d'heure).
+  Le mot de passe est dans `.admin/ADMIN.txt` (sur cet ordinateur seulement, jamais envoyé sur GitHub).
 - Totaux : familles, personnes, dernière réponse.
 - Vue **par famille** (chaque famille et ses membres, signalement des familles qui ont répondu
   deux fois, suppression d'une réponse) et vue **tous les invités** (liste alphabétique).
 - Recherche par famille ou par invité, **export Excel** (une ligne par invité).
 
-### Commandes (depuis ce dossier)
-
 ```bash
-py scripts/deploy-api.py check      # état des dossiers sur le serveur
-py scripts/deploy-api.py deploy     # après une modification de server/api.php
-py scripts/deploy-api.py password   # nouveau mot de passe admin, écrit dans .admin/ADMIN.txt
-py scripts/deploy-api.py backup     # copie de la base dans .admin/backups/
+py scripts/deploy.py password   # nouveau mot de passe admin, écrit dans .admin/ADMIN.txt
+py scripts/deploy.py backup     # copie de la base dans .admin/backups/
 ```
-
-`init` a déjà été lancé (il refuse de recommencer pour ne jamais effacer les réponses).
-
-### Sous-domaine (une seule fois, dans le panneau IONOS)
-
-Domaines & SSL → trendandly.com → **Créer un sous-domaine** `mariage`, puis le relier au
-dossier **`/mariage-cc`** et activer le certificat SSL. Vérification :
-`https://mariage.trendandly.com/api.php` doit répondre `{"error":"Action inconnue."}`.
 
 ### Tester en local
 
@@ -157,56 +140,38 @@ RSVP_DATA=server/.data php -S 127.0.0.1:8099 -t server   # avec un server/.data/
 VITE_RSVP_API=http://127.0.0.1:8099/api.php npm run dev
 ```
 
-## 5. Publier gratuitement sur GitHub Pages
+## 5. Publier
 
-Le projet contient déjà tout le nécessaire (`.github/workflows/deploy.yml`) : à chaque
-modification envoyée sur GitHub, le site est reconstruit et republié automatiquement.
+### Adresse définitive : IONOS
 
-### Première publication
+**`https://chahinez-chadi.invitation.trendandly.com`** : le site et l'API des réponses, dans le
+dossier `chahinez-chadi` de l'hébergement.
 
-1. Créez un compte gratuit sur [github.com](https://github.com).
-2. Créez un nouveau dépôt (**New repository**), par exemple `notre-mariage`.
-   Laissez-le **Public** (GitHub Pages gratuit l'exige) et ne cochez rien d'autre.
-3. Envoyez le projet dans ce dépôt. Le plus simple sans ligne de commande :
-   [GitHub Desktop](https://desktop.github.com) → *File → Add local repository* → choisissez ce
-   dossier → *Publish repository*. En ligne de commande :
+```bash
+npm run build
+py scripts/deploy.py deploy     # envoie dist/ + server/ dans chahinez-chadi (bascule sans coupure)
+py scripts/deploy.py check      # état des dossiers sur le serveur
+```
 
-   ```bash
-   git init
-   git add .
-   git commit -m "Invitation de mariage"
-   git branch -M main
-   git remote add origin https://github.com/VOTRE-COMPTE/notre-mariage.git
-   git push -u origin main
-   ```
+Le script ne touche que les dossiers `chahinez-chadi*` (serveur partagé avec d'autres sites).
+`init` a déjà été lancé : il refuse de recommencer pour ne jamais effacer les réponses.
 
-4. Sur GitHub, dans le dépôt : **Settings → Pages → Build and deployment → Source :
-   « GitHub Actions »**.
-5. Onglet **Actions** : la publication « Publier l'invitation » démarre (deux minutes environ).
-   Si elle avait démarré avant l'étape 4, cliquez dessus puis sur **Re-run all jobs**.
-6. Votre invitation est en ligne à l'adresse :
-   **`https://VOTRE-COMPTE.github.io/notre-mariage/`** — c'est ce lien que vous envoyez aux invités.
+Une seule fois, dans le panneau IONOS : créer le sous-domaine
+`chahinez-chadi.invitation.trendandly.com`, le relier au dossier **`/chahinez-chadi`** et activer
+son certificat SSL. Vérification : `https://chahinez-chadi.invitation.trendandly.com/api.php`
+répond `{"error":"Action inconnue."}`.
 
-### Publication sans GitHub Actions
+### Copie temporaire : GitHub Pages
 
-Si GitHub Actions n'est pas disponible sur le compte, publiez directement le site construit
-sur la branche `gh-pages` : `bash scripts/publish.sh`, puis dans **Settings → Pages**, choisissez
-**Deploy from a branch → gh-pages / (root)**. C'est la méthode utilisée pour la version en ligne actuelle.
-
-### Mettre à jour
-
-Modifiez les fichiers, puis envoyez les changements (GitHub Desktop : *Commit* puis *Push*,
-ou `git add . && git commit -m "…" && git push`). Le site se met à jour tout seul en quelques minutes.
+`bash scripts/publish.sh` publie une copie sur https://28zaaky.github.io/invitation-chahinez-chadi/
+(sans PHP : les réponses partent vers l'API IONOS, autorisée pour cette origine).
 
 ### Bon à savoir
 
-- Le site utilise des chemins relatifs : il fonctionne quel que soit le nom du dépôt, et aussi
-  avec un nom de domaine personnalisé (Settings → Pages → Custom domain).
-- Le dossier `node_modules/` et le dossier `dist/` ne doivent pas être envoyés (ils sont déjà
-  exclus par le fichier `.gitignore`).
 - L'invitation demande aux moteurs de recherche de ne pas l'indexer (`noindex`) : seules les
-  personnes qui ont le lien la trouvent. Le dépôt GitHub, lui, est public : n'y mettez pas
-  d'information que vous ne voulez pas voir publiée.
+  personnes qui ont le lien la trouvent.
+- Le dossier `node_modules/`, `dist/`, `.admin/` (mot de passe, sauvegardes) et `server/.data/`
+  ne sont jamais envoyés sur GitHub (`.gitignore`).
 
 ---
 
@@ -245,10 +210,9 @@ src/components/             éléments réutilisables : photo, sceau, ornements,
 src/lib/                    formatage des dates, mise en page du livre
 src/styles/index.css        couleurs, polices, matières (papier, toile de couverture)
 src/assets/textures/        textures générées (papier, toile, grain du fond)
-scripts/                    photos, textures, PDF et déploiement de l'API (Python)
-server/                     API PHP des confirmations (IONOS)
+scripts/                    photos, textures, PDF et publication sur IONOS (Python)
+server/                     API PHP des confirmations et .htaccess (IONOS)
 src/admin/                  espace des mariés (#admin)
-.github/workflows/          publication automatique sur GitHub Pages
 ```
 
 **Technologies** : React, TypeScript, Vite, Tailwind CSS, Framer Motion. Polices Cormorant

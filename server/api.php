@@ -8,10 +8,11 @@
  * POST ?action=delete   admin   : { id }
  *
  * Admin : en-tête X-Admin-Token (l'en-tête Authorization n'arrive pas toujours à PHP chez IONOS).
- * Données : base SQLite et configuration hors du dossier web (voir scripts/deploy-api.py).
+ * Données : base SQLite et configuration hors du dossier web (voir scripts/deploy.py).
  */
 declare(strict_types=1);
 
+// le site est servi depuis le même domaine que l'API ; ces origines servent aux copies temporaires et au développement
 const ORIGINS = [
     'https://28zaaky.github.io',
     'http://localhost:5180',
@@ -22,7 +23,7 @@ const MAX_GUESTS = 12;
 const MAX_LEN = 80;
 const TOKEN_TTL = 12 * 3600;
 
-$dataDir = getenv('RSVP_DATA') ?: dirname(__DIR__) . '/mariage-cc-data';
+$dataDir = getenv('RSVP_DATA') ?: dirname(__DIR__) . '/chahinez-chadi-data';
 
 /* ── En-têtes (IONOS ne transmet pas les Header de .htaccess aux réponses PHP) ── */
 header('Content-Type: application/json; charset=utf-8');

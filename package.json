@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "photos": "py scripts/prepare-photos.py",
-    "pdf": "py scripts/make-pdf.py"
+    "pdf": "py scripts/make-pdf.py",
+    "deploy": "npm run build && py scripts/deploy.py deploy"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",

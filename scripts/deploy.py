@@ -1,16 +1,18 @@
-"""Déploie l'API des confirmations (server/) sur l'espace web partagé IONOS.
+"""Publie l'invitation (site construit + API des confirmations) sur l'espace web partagé IONOS.
 
 Usage :
-  py scripts/deploy-api.py check          lecture seule : état des dossiers
-  py scripts/deploy-api.py init           une seule fois : crée mariage-cc-data (base + configuration)
-                                          et un mot de passe admin, écrit dans .admin/ADMIN.txt (local, ignoré par git)
-  py scripts/deploy-api.py deploy         envoie server/api.php et server/.htaccess dans mariage-cc
-  py scripts/deploy-api.py password       nouveau mot de passe admin (les sessions ouvertes expirent)
-  py scripts/deploy-api.py backup         télécharge la base dans .admin/backups/
+  npm run build && py scripts/deploy.py deploy
+                                     envoie dist/ + server/api.php + server/.htaccess dans chahinez-chadi
+  py scripts/deploy.py check         lecture seule : état des dossiers
+  py scripts/deploy.py init          une seule fois : crée chahinez-chadi-data (base + configuration)
+                                     et un mot de passe admin, écrit dans .admin/ADMIN.txt (local, ignoré par git)
+  py scripts/deploy.py password      nouveau mot de passe admin (les sessions ouvertes expirent)
+  py scripts/deploy.py backup        télécharge la base dans .admin/backups/
 
-Le sous-domaine (mariage.trendandly.com) se relie au dossier mariage-cc dans le panneau IONOS.
-Serveur partagé : le script ne touche QUE mariage-cc, mariage-cc-new, mariage-cc-old et
-mariage-cc-data dans $HOME. Les réponses (mariage-cc-data) ne sont jamais écrasées par un déploiement.
+Le sous-domaine chahinez-chadi.invitation.trendandly.com se relie au dossier chahinez-chadi
+dans le panneau IONOS. Serveur partagé : le script ne touche QUE chahinez-chadi, chahinez-chadi-new,
+chahinez-chadi-old et chahinez-chadi-data dans $HOME. Les réponses (chahinez-chadi-data) ne sont
+jamais écrasées par un déploiement.
 Identifiants SSH lus dans NewTrend&Ly/creds_ssh.txt, jamais affichés.
 """
 import datetime
@@ -26,9 +28,11 @@ import paramiko
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CREDS = os.path.join(PROJECT, '..', 'NewTrend&Ly', 'creds_ssh.txt')
 SERVER = os.path.join(PROJECT, 'server')
+DIST = os.path.join(PROJECT, 'dist')
+SITE = 'https://chahinez-chadi.invitation.trendandly.com'
 LOCAL = os.path.join(PROJECT, '.admin')
-TARGET = 'mariage-cc'
-DATA = 'mariage-cc-data'
+TARGET = 'chahinez-chadi'
+DATA = 'chahinez-chadi-data'
 
 
 def read_creds(path):
@@ -69,7 +73,7 @@ def write_config(sftp, password):
     sftp.chmod(f'{DATA}/config.php', 0o600)
     os.makedirs(LOCAL, exist_ok=True)
     with open(os.path.join(LOCAL, 'ADMIN.txt'), 'w', encoding='utf-8') as f:
-        f.write(f'Espace des mariés : https://28zaaky.github.io/invitation-chahinez-chadi/#admin\nMot de passe : {password}\n')
+        f.write(f'Espace des mariés : {SITE}/#admin\nMot de passe : {password}\n')
     print('Mot de passe admin écrit dans .admin/ADMIN.txt')
 
 
@@ -113,6 +117,8 @@ def password():
 
 
 def deploy():
+    if not os.path.isfile(os.path.join(DIST, 'index.html')):
+        raise RuntimeError('dist/index.html introuvable : lancer `npm run build` avant')
     for name in ('api.php', '.htaccess'):
         if not os.path.isfile(os.path.join(SERVER, name)):
             raise RuntimeError(f'server/{name} introuvable')
@@ -121,13 +127,33 @@ def deploy():
         run(ssh, f'cd "$HOME" && test -f {DATA}/config.php || {{ echo "lancer init avant" >&2; exit 1; }}')
         run(ssh, f'cd "$HOME" && rm -rf -- {TARGET}-new && mkdir -m 705 {TARGET}-new')
         sftp = ssh.open_sftp()
+        files = size = 0
+
+        def put(local, remote):
+            nonlocal files, size
+            sftp.put(local, remote)
+            sftp.chmod(remote, 0o604)
+            files += 1
+            size += os.path.getsize(local)
+
+        def put_dir(local, remote):
+            for name in sorted(os.listdir(local)):
+                lp, rp = os.path.join(local, name), f'{remote}/{name}'
+                if os.path.isdir(lp):
+                    sftp.mkdir(rp)
+                    sftp.chmod(rp, 0o705)
+                    put_dir(lp, rp)
+                else:
+                    put(lp, rp)
+
+        put_dir(DIST, f'{TARGET}-new')
         for name in ('api.php', '.htaccess'):
-            sftp.put(os.path.join(SERVER, name), f'{TARGET}-new/{name}')
-            sftp.chmod(f'{TARGET}-new/{name}', 0o604)
+            put(os.path.join(SERVER, name), f'{TARGET}-new/{name}')
         sftp.close()
-        run(ssh, f'cd "$HOME" && rm -rf -- {TARGET}-old && {{ [ -d {TARGET} ] && mv -- {TARGET} {TARGET}-old || true; }} '
-                 f'&& mv -- {TARGET}-new {TARGET} && rm -rf -- {TARGET}-old')
-        print(f'{TARGET} en ligne : ' + run(ssh, f'ls -A "$HOME/{TARGET}" | tr "\\n" " "').strip())
+        print(f'Envoyé : {files} fichiers, {size / 1048576:.2f} Mo')
+        run(ssh, f'cd "$HOME" && test -f {TARGET}-new/index.html && test -f {TARGET}-new/api.php && rm -rf -- {TARGET}-old '
+                 f'&& {{ [ -d {TARGET} ] && mv -- {TARGET} {TARGET}-old || true; }} && mv -- {TARGET}-new {TARGET} && rm -rf -- {TARGET}-old')
+        print(f'En ligne : {SITE}')
     finally:
         ssh.close()
 
