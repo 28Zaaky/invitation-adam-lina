@@ -283,7 +283,7 @@ export function Book({
           right: -30,
           top: "6%",
           bottom: "-6%",
-          background: "radial-gradient(closest-side, rgb(90 75 45 / 0.34), rgb(90 75 45 / 0.14) 60%, transparent)",
+          background: "radial-gradient(closest-side, rgb(70 55 30 / 0.5), rgb(70 55 30 / 0.2) 60%, transparent)",
         }}
       />
 
@@ -302,7 +302,7 @@ export function Book({
             width: W + o + (spread ? 0 : 2),
             height: H + 2 * o,
             borderRadius: "2px 6px 6px 2px",
-            boxShadow: "0 2px 0 var(--leather-edge), 0 18px 40px -14px rgb(80 65 35 / 0.45)",
+            boxShadow: "0 2px 0 var(--leather-edge), 0 18px 40px -14px rgb(60 48 25 / 0.55)",
           }}
         />
         {/* téléphone : plat avant et page de gauche, qui sortent de l'écran */}
@@ -332,7 +332,7 @@ export function Book({
               width: W + o,
               height: H + 2 * o,
               borderRadius: "6px 2px 2px 6px",
-              boxShadow: "0 18px 40px -14px rgb(80 65 35 / 0.45)",
+              boxShadow: "0 18px 40px -14px rgb(60 48 25 / 0.55)",
             }}
           />
         )}

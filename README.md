@@ -4,7 +4,8 @@ Un mini-site qui se découvre comme un ancien livre de contes : l'invité brise 
 enveloppe, lit une lettre, puis feuillette le livre de votre histoire jusqu'au faire-part.
 
 **Déroulé** : enveloppe et sceau de cire → lettre d'accueil qui se déplie → couverture du livre
-(initiales et prénoms) → sommaire → *Il était une fois…* avec la photo d'enfance des mariés → le faire-part.
+(initiales et prénoms) → sommaire → *Il était une fois…* avec la photo d'enfance des mariés → le faire-part
+et la réponse à l'invitation.
 
 Le site est entièrement statique : pas de serveur, pas de base de données, pas d'abonnement.
 Il se publie gratuitement sur GitHub Pages.
@@ -16,9 +17,10 @@ Il se publie gratuitement sur GitHub Pages.
 1. [Voir le site sur votre ordinateur](#1-voir-le-site-sur-votre-ordinateur)
 2. [Modifier les textes et les informations](#2-modifier-les-textes-et-les-informations)
 3. [Remplacer les photographies](#3-remplacer-les-photographies)
-4. [Publier gratuitement sur GitHub Pages](#4-publier-gratuitement-sur-github-pages)
-5. [Navigation et accessibilité](#5-navigation-et-accessibilité)
-6. [Structure du projet](#6-structure-du-projet)
+4. [Recevoir les réponses des invités](#4-recevoir-les-réponses-des-invités)
+5. [Publier gratuitement sur GitHub Pages](#5-publier-gratuitement-sur-github-pages)
+6. [Navigation et accessibilité](#6-navigation-et-accessibilité)
+7. [Structure du projet](#7-structure-du-projet)
 
 ---
 
@@ -97,7 +99,62 @@ Conseils :
 
 ---
 
-## 4. Publier gratuitement sur GitHub Pages
+## 4. Recevoir les réponses des invités
+
+Tant que rien n'est configuré, le bouton « Confirmer ma présence » du faire-part ouvre un **formulaire de
+démonstration** : il est clairement signalé comme tel et **n'envoie ni n'enregistre aucune
+réponse**.
+
+Pour recevoir réellement les réponses, deux solutions gratuites, sans carte bancaire :
+
+### Option A — Formspree (le plus simple, réponses par e-mail)
+
+1. Créez un compte sur [formspree.io](https://formspree.io) (offre gratuite : 50 réponses par mois).
+2. Créez un formulaire (« New form ») et copiez son adresse, du type
+   `https://formspree.io/f/abcdwxyz`.
+3. Dans `src/config/wedding.ts` :
+
+   ```ts
+   rsvp: {
+     provider: "formspree",
+     endpoint: "https://formspree.io/f/abcdwxyz",
+     ...
+   }
+   ```
+
+Chaque réponse arrive par e-mail et reste consultable sur Formspree.
+
+### Option B — Google Sheets (illimité, réponses dans un tableau)
+
+1. Créez une feuille Google Sheets. En première ligne : `Date | Nom | Présence | Personnes | Message`.
+2. Menu **Extensions → Apps Script**, remplacez le contenu par :
+
+   ```js
+   function doPost(e) {
+     const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+     const p = e.parameter;
+     sheet.appendRow([new Date(), p.nom, p.presence, p.personnes, p.message]);
+     return ContentService.createTextOutput("ok");
+   }
+   ```
+
+3. **Déployer → Nouveau déploiement → Application Web**. « Exécuter en tant que : moi »,
+   « Qui a accès : tout le monde ». Autorisez l'accès, puis copiez l'URL de l'application Web.
+4. Dans `src/config/wedding.ts` :
+
+   ```ts
+   rsvp: {
+     provider: "google-apps-script",
+     endpoint: "https://script.google.com/macros/s/…/exec",
+     ...
+   }
+   ```
+
+Faites un essai vous-même après la mise en ligne pour vérifier qu'une ligne apparaît dans la feuille.
+
+---
+
+## 5. Publier gratuitement sur GitHub Pages
 
 Le projet contient déjà tout le nécessaire (`.github/workflows/deploy.yml`) : à chaque
 modification envoyée sur GitHub, le site est reconstruit et republié automatiquement.
@@ -150,7 +207,7 @@ ou `git add . && git commit -m "…" && git push`). Le site se met à jour tout 
 
 ---
 
-## 5. Navigation et accessibilité
+## 6. Navigation et accessibilité
 
 - **Tourner les pages** : flèches sous le livre, clic sur la page (ordinateur), glissement
   horizontal du doigt ou toucher le bord de la page (téléphone), touches ← → du clavier.
@@ -168,7 +225,7 @@ téléphone et tablette en portrait, il présente une page à la fois, adaptée 
 
 ---
 
-## 6. Structure du projet
+## 7. Structure du projet
 
 ```
 index.html                  titre de l'onglet, aperçu du lien

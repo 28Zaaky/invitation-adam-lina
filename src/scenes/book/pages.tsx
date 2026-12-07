@@ -128,6 +128,7 @@ function Childhood() {
 
 /* ── 2 · Le faire-part ────────────────────────────────────────────────── */
 function Invitation() {
+  const { openRsvp } = useBookActions();
   const d = dateParts(wedding.date);
   const gold = "text-[var(--color-gold)]";
   const rule = "border-[var(--color-gold)]/70";
@@ -193,8 +194,10 @@ function Invitation() {
           ))}
         </div>
 
-        <Fade delay={3.8} as="p" className="t-body-s m-0 mt-[3cqh] max-w-[30ch] italic text-[var(--page-muted)]">
-          {T.invitation.closing}
+        <Fade delay={3.8} className="mt-[3.2cqh]">
+          <button type="button" className="btn-ink" onClick={openRsvp}>
+            {T.invitation.rsvpCta}
+          </button>
         </Fade>
       </div>
     </div>

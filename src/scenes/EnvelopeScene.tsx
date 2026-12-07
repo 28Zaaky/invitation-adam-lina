@@ -104,7 +104,7 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
           <h1 className="m-0 font-script font-normal leading-none text-[var(--color-khaki-deep)]" style={{ fontSize: "clamp(2.8rem, min(11vw, 8.5vh), 5.4rem)" }}>
             {coupleNames}
           </h1>
-          <p className="m-0 mt-[0.6em] font-display italic text-[var(--page-muted)]" style={{ fontSize: "clamp(1.05rem, 2.4vh, 1.4rem)" }}>
+          <p className="m-0 mt-[0.6em] font-display italic text-[var(--color-khaki-deep)]" style={{ fontSize: "clamp(1.05rem, 2.4vh, 1.4rem)" }}>
             {T.envelope.tagline}
           </p>
         </motion.header>
@@ -138,7 +138,7 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
             top: g.top + 14,
             width: g.W + 40,
             height: g.EH + 30,
-            background: "radial-gradient(closest-side, rgb(90 75 45 / 0.34), rgb(90 75 45 / 0.14) 60%, transparent)",
+            background: "radial-gradient(closest-side, rgb(70 55 30 / 0.5), rgb(70 55 30 / 0.2) 60%, transparent)",
           }}
         />
 
@@ -220,11 +220,11 @@ export function EnvelopeScene({ onOpenBook, onSkip }: Props) {
           animate={{ opacity: phase === "closed" ? 1 : 0 }}
           transition={{ duration: 1, delay: phase === "closed" ? 1.4 : 0 }}
         >
-          <p className="t-caps m-0 text-[0.7rem] text-[var(--color-gold-deep)]" style={{ letterSpacing: "0.24em" }}>
+          <p className="t-caps m-0 text-[0.7rem] text-[var(--color-khaki-deep)]" style={{ letterSpacing: "0.24em" }}>
             {touch ? T.envelope.hintTouch : T.envelope.hint}
           </p>
           {phase === "closed" && (
-            <button type="button" onClick={onSkip} className="min-h-11 font-display text-[0.95rem] italic text-[var(--color-ink)]/60 underline decoration-[var(--color-gold)]/60 underline-offset-4 transition-colors hover:text-[var(--color-ink)]">
+            <button type="button" onClick={onSkip} className="min-h-11 font-display text-[0.95rem] italic text-[var(--color-ink)]/80 underline decoration-[var(--color-gold)]/60 underline-offset-4 transition-colors hover:text-[var(--color-ink)]">
               Accéder directement à l'invitation
             </button>
           )}

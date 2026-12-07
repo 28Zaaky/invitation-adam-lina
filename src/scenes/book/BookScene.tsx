@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { wedding } from "../../config/wedding";
 import { asset, roman } from "../../lib/format";
 import { useBookLayout } from "../../lib/useBookLayout";
+import { RsvpDialog } from "../../components/RsvpDialog";
 import { Book } from "./Book";
 import { BookActionsContext } from "./BookContext";
 import { chapters, firstPageOfChapter, pages } from "./pages";
@@ -28,6 +29,7 @@ export function BookScene({ openAt }: Props) {
     lastT: number;
   } | null>(null);
   const [hintDone, setHintDone] = useState(false);
+  const [rsvpOpen, setRsvpOpen] = useState(false);
 
   // double page : la page de gauche peut être la page de garde (-1)
   const chapter = engine.opened ? pages[Math.max(0, engine.current)].chapter : 0;
@@ -62,7 +64,7 @@ export function BookScene({ openAt }: Props) {
   /* Clavier */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (rsvpOpen || e.altKey || e.ctrlKey || e.metaKey) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight" || e.key === "PageDown") engine.next();
@@ -74,7 +76,7 @@ export function BookScene({ openAt }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [engine]);
+  }, [engine, rsvpOpen]);
 
   /* Indication « glissez » sur téléphone : disparaît à la première page tournée. */
   useEffect(() => {
@@ -180,7 +182,11 @@ export function BookScene({ openAt }: Props) {
     : "Couverture du livre";
 
   const actions = useMemo(
-    () => ({ goToChapter: (c: number) => engine.goTo(firstPageOfChapter(c)), next: engine.next }),
+    () => ({
+      goToChapter: (c: number) => engine.goTo(firstPageOfChapter(c)),
+      next: engine.next,
+      openRsvp: () => setRsvpOpen(true),
+    }),
     [engine],
   );
 
@@ -216,6 +222,8 @@ export function BookScene({ openAt }: Props) {
           {visibleLabel}
         </p>
       </motion.section>
+
+      <RsvpDialog open={rsvpOpen} onClose={() => setRsvpOpen(false)} />
     </BookActionsContext.Provider>
   );
 }

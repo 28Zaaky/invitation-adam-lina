@@ -39,6 +39,18 @@ export const wedding = {
     time: "18:00",
   },
 
+  rsvp: {
+    /**
+     * "demo"              → formulaire de démonstration, rien n'est envoyé.
+     * "formspree"         → envoi gratuit via formspree.io (voir README).
+     * "google-apps-script"→ envoi gratuit vers une feuille Google Sheets (voir README).
+     */
+    provider: "demo" as "demo" | "formspree" | "google-apps-script",
+    /** URL fournie par Formspree ou par Google Apps Script. */
+    endpoint: "",
+    maxGuests: 6,
+  },
+
   /* ── Textes ───────────────────────────────────────────────────────────── */
   texts: {
     envelope: {
@@ -65,7 +77,7 @@ export const wedding = {
     invitation: {
       chapter: "Le faire-part",
       lead: "ont la joie de vous convier à leur mariage",
-      closing: "Nous serions heureux de partager ce jour avec vous.",
+      rsvpCta: "Confirmer ma présence",
     },
   },
 

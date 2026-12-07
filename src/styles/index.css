@@ -15,9 +15,9 @@
   --color-gold: #b99b5f;
   --color-gold-deep: #8f7440;
   --color-khaki: #8d8f68;
-  --color-khaki-deep: #5d6143;
+  --color-khaki-deep: #525639;
   --color-ink: #3a3628;
-  --color-desk: #efe7d8;
+  --color-desk: #d6c6a8;
 
   --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
   --font-body: "EB Garamond Variable", "EB Garamond", Georgia, serif;
@@ -28,12 +28,12 @@
 }
 
 :root {
-  --page-bg: #f8f2e6;
+  --page-bg: #fcf8ef;
   --page-ink: #3a3628;
   --page-muted: #6c6a52;
   /* toile de couverture kaki, dorure à chaud */
-  --leather: #7f8360;
-  --leather-edge: #5a5d40;
+  --leather: #6f7650;
+  --leather-edge: #4a4f33;
   --gilt: #e4cf98;
   --stage-light: 0.55;
   color-scheme: light;
@@ -90,12 +90,13 @@ button {
   overflow: hidden;
   background: radial-gradient(
       ellipse 70% 60% at 50% 44%,
-      rgb(255 252 244 / var(--stage-light)) 0%,
-      rgb(252 247 236 / calc(var(--stage-light) * 0.6)) 40%,
+      rgb(240 228 204 / calc(var(--stage-light) * 0.55)) 0%,
+      rgb(228 214 186 / calc(var(--stage-light) * 0.35)) 40%,
       transparent 75%
     ),
     url("../assets/textures/grain.webp") 0 0 / 256px,
-    radial-gradient(ellipse 120% 90% at 50% 50%, #f3ecdf 0%, #e9dfcc 70%, #ddd0b7 100%);
+    /* lin sable : un ton plus soutenu que le papier, pour que le livre se détache */
+    radial-gradient(ellipse 120% 90% at 50% 50%, #ddcdb0 0%, #cdba98 65%, #b9a37e 100%);
   /* grain photographique fondu dans le bureau (réglage : scripts/make-textures.py, GRAIN) */
   background-blend-mode: normal, overlay, normal;
 }
@@ -435,6 +436,26 @@ button {
   transform: scale(0.98);
 }
 
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.4em 0.2em;
+  color: inherit;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  transition: opacity 0.25s ease;
+}
+
+.btn-line:hover {
+  opacity: 0.7;
+}
+
 /* Bouton de navigation du livre */
 .nav-btn {
   display: inline-flex;
@@ -461,6 +482,57 @@ button {
   opacity: 0.25;
   cursor: default;
 }
+
+/* ── Formulaire ────────────────────────────────────────────────────────── */
+.field label,
+.field legend {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--page-muted);
+  margin-bottom: 0.35rem;
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field textarea {
+  width: 100%;
+  background: rgb(255 252 245 / 0.55);
+  border: 0;
+  border-bottom: 1px solid var(--color-khaki);
+  padding: 0.55rem 0.2rem;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  color: var(--page-ink);
+  border-radius: 0;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-bottom-color: var(--color-khaki-deep);
+  background: rgb(255 252 245 / 0.85);
+}
+
+dialog.rsvp-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+dialog.rsvp-dialog::backdrop {
+  background: rgb(55 52 32 / 0.5);
+  backdrop-filter: blur(3px);
+}
+
 
 /* ── Mouvement réduit ──────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
