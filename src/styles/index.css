@@ -438,8 +438,10 @@ button {
   font-size: 0.74rem;
 }
 
+/* Appui marqué par la teinte, sans transformation : dans le livre incliné en 3D
+   (ordinateur), un bouton qui change d'échelle au clic perd le clic. */
 .btn-ink:active {
-  transform: scale(0.98);
+  background: var(--color-ink);
 }
 
 .btn-line {
@@ -490,7 +492,8 @@ button {
 }
 
 /* ── Formulaire ────────────────────────────────────────────────────────── */
-.field label,
+/* intitulés des champs uniquement : les choix (boutons radio) gardent le texte courant */
+.field > label,
 .field legend {
   display: block;
   font-family: var(--font-display);
