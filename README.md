@@ -61,6 +61,11 @@ Aucun autre fichier n'est à toucher pour changer les informations du mariage.
 | La réception | bloc `reception` : intitulé, lieu et heure. |
 | Tous les textes | bloc `texts` : enveloppe, lettre, sommaire, page « Il était une fois », faire-part. |
 
+**Version PDF** : le bouton « Invitation en PDF » (faire-part et sommaire) ouvre `public/invitation.pdf`
+(format A5, deux pages : faire-part puis photo). Il est fabriqué à partir de `wedding.ts` et de la
+photo : après toute modification, relancez `npm run pdf` (nécessite Python, `reportlab`,
+`fonttools` et `brotli`).
+
 Gardez les guillemets autour des textes. Pour une apostrophe à l'intérieur d'un texte,
 écrivez-la simplement (`"Aujourd'hui"`), elle ne pose pas de problème.
 
@@ -242,7 +247,7 @@ src/components/             éléments réutilisables : photo, sceau, ornements,
 src/lib/                    formatage des dates, mise en page du livre
 src/styles/index.css        couleurs, polices, matières (papier, toile de couverture)
 src/assets/textures/        textures générées (papier, toile, grain du fond)
-scripts/                    préparation des photos et des textures (Python)
+scripts/                    préparation des photos, des textures et du PDF (Python)
 .github/workflows/          publication automatique sur GitHub Pages
 ```
 

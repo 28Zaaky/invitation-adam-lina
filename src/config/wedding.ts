@@ -78,6 +78,7 @@ export const wedding = {
       chapter: "Le faire-part",
       lead: "ont la joie de vous convier à leur mariage",
       rsvpCta: "Confirmer ma présence",
+      pdf: "Invitation en PDF",
     },
   },
 

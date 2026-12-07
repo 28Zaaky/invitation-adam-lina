@@ -4,13 +4,23 @@ import { wedding } from "../../config/wedding";
 import { Fade, Inked, Words, useReveal } from "../../components/PageReveal";
 import { Corner, Divider, Monogram, Rosette, Sprig } from "../../components/Ornaments";
 import { Photo } from "../../components/Photo";
-import { dateParts, formatTime, roman } from "../../lib/format";
+import { asset, dateParts, formatTime, roman } from "../../lib/format";
 import { useBookActions } from "./BookContext";
 
 const { texts: T, photos, couple } = wedding;
 const names = `${couple.partner1} & ${couple.partner2}`;
 
 export type Chapter = { title: string; light: number };
+
+/** Lien vers la version PDF (générée par `npm run pdf`). */
+function PdfLink({ className }: { className?: string }) {
+  return (
+    <a href={asset("invitation.pdf")} target="_blank" rel="noreferrer" className={`btn-line text-[var(--color-khaki-deep)] ${className ?? ""}`}>
+      {T.invitation.pdf}
+      <span aria-hidden>↗</span>
+    </a>
+  );
+}
 
 export const chapters: Chapter[] = [
   { title: T.contents.title, light: 0.6 },
@@ -63,10 +73,11 @@ function Contents() {
           </Fade>
         ))}
       </ol>
-      <Fade delay={3} className="mt-[6cqh]">
+      <Fade delay={3} className="mt-[5cqh] flex flex-col items-center gap-[1.5cqh]">
         <button type="button" className="btn-ink" onClick={next}>
           {T.contents.turn}
         </button>
+        <PdfLink />
       </Fade>
     </Frame>
   );
@@ -165,11 +176,11 @@ function Invitation() {
           <span className="t-caps text-[length:max(11px,min(2.7cqi,1.9cqh))] text-[var(--page-muted)]">{d.weekday}</span>
           <span className="mt-[0.8cqh] flex items-center justify-center gap-[4cqi]">
             <span className={`t-caps border-y ${rule} py-[0.5em] text-[length:max(11px,min(3.2cqi,2.3cqh))]`}>{d.month}</span>
-            <span className="font-display text-[length:min(15cqi,9.5cqh)] font-medium leading-none">
+            <span className="font-display text-[length:min(15cqi,9.5cqh)] font-medium leading-none lining-nums">
               {d.day}
               {d.day === "1" && <sup className="ml-[0.04em] text-[0.36em] font-medium">er</sup>}
             </span>
-            <span className={`t-caps border-y ${rule} py-[0.5em] text-[length:max(11px,min(3.2cqi,2.3cqh))]`}>{d.year}</span>
+            <span className={`t-caps border-y ${rule} py-[0.5em] text-[length:max(11px,min(3.2cqi,2.3cqh))] lining-nums`}>{d.year}</span>
           </span>
         </Fade>
 
@@ -189,17 +200,18 @@ function Invitation() {
               <span className="t-body-s mt-[0.5em] flex flex-1 items-center leading-[1.3]" style={{ textWrap: "balance" }}>
                 {m.place}
               </span>
-              <span className="mt-[0.4em] font-display text-[length:max(17px,min(5.4cqi,3.8cqh))] font-medium leading-none text-[var(--color-khaki-deep)]">
+              <span className="mt-[0.4em] font-display text-[length:max(17px,min(5.4cqi,3.8cqh))] font-medium leading-none text-[var(--color-khaki-deep)] lining-nums">
                 {formatTime(m.time)}
               </span>
             </Fade>
           ))}
         </div>
 
-        <Fade delay={3.8} className="mt-[3.2cqh]">
-          <button type="button" className="btn-ink" onClick={openRsvp}>
+        <Fade delay={3.8} className="mt-[3.2cqh] flex flex-col items-center gap-[0.6cqh]">
+          <button type="button" className="btn-ink btn-compact" onClick={openRsvp}>
             {T.invitation.rsvpCta}
           </button>
+          <PdfLink />
         </Fade>
       </div>
     </div>

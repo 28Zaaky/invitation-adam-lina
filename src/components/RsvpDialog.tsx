@@ -50,9 +50,10 @@ export function RsvpDialog({ open, onClose }: Props) {
         onClose();
       }}
     >
-      <div className="flex min-h-full items-center justify-center p-3 sm:p-6" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      {/* la boîte de dialogue défile elle-même : rien n'est coupé, même clavier ouvert */}
+      <div className="rsvp-scrim flex min-h-full items-center justify-center" onClick={(e) => e.target === e.currentTarget && onClose()}>
         <motion.div
-          className="paper relative max-h-[94svh] w-full max-w-[520px] overflow-y-auto px-6 py-8 shadow-[0_30px_80px_-20px_rgb(50_45_25/0.55)] sm:px-10"
+          className="paper relative w-full max-w-[520px] px-5 py-8 shadow-[0_30px_80px_-20px_rgb(50_45_25/0.55)] sm:px-10"
           initial={{ opacity: 0, y: 24, rotate: -0.6 }}
           animate={open ? { opacity: 1, y: 0, rotate: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -61,7 +62,7 @@ export function RsvpDialog({ open, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center text-2xl text-[var(--page-muted)] hover:text-[var(--page-ink)]"
+            className="absolute right-1 top-1 z-10 flex h-11 w-11 items-center justify-center text-2xl text-[var(--page-muted)] hover:text-[var(--page-ink)]"
             aria-label="Fermer"
           >
             ×
@@ -69,7 +70,11 @@ export function RsvpDialog({ open, onClose }: Props) {
 
           <header className="relative text-center">
             <p className="t-caps m-0 text-[0.72rem] text-[var(--page-muted)]">Carton réponse</p>
-            <h2 id={`${ids}-title`} className="m-0 mt-1 font-script text-[2.6rem] font-normal leading-tight text-[var(--color-khaki-deep)]">
+            <h2
+              id={`${ids}-title`}
+              className="m-0 mt-1 font-script font-normal leading-tight text-[var(--color-khaki-deep)]"
+              style={{ fontSize: "clamp(1.9rem, 10vw, 2.6rem)" }}
+            >
               {coupleNames}
             </h2>
             <Divider className="mx-auto mt-2 w-40 text-[var(--color-gold)]" />
@@ -99,7 +104,7 @@ export function RsvpDialog({ open, onClose }: Props) {
                   L'envoi n'a pas abouti ({result.message}). Vérifiez votre connexion puis réessayez.
                 </p>
               )}
-              <div className="mt-6 flex justify-center gap-6">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 {result.status === "error" && (
                   <button type="button" className="btn-line text-[var(--page-ink)]" onClick={() => setResult(null)}>
                     Réessayer
@@ -117,7 +122,7 @@ export function RsvpDialog({ open, onClose }: Props) {
                 <input id={`${ids}-name`} name="name" type="text" required autoComplete="name" />
               </div>
 
-              <fieldset className="field m-0 border-0 p-0">
+              <fieldset className="field m-0 min-w-0 border-0 p-0">
                 <legend>Serez-vous des nôtres ?</legend>
                 <div className="mt-1 grid gap-2">
                   {(
@@ -128,7 +133,7 @@ export function RsvpDialog({ open, onClose }: Props) {
                   ).map(([value, label]) => (
                     <label
                       key={value}
-                      className="flex min-h-11 cursor-pointer items-center gap-3 text-[1.02rem] normal-case tracking-normal text-[var(--page-ink)]"
+                      className="flex min-h-11 cursor-pointer items-center gap-3 py-1 text-[1.02rem] leading-snug normal-case tracking-normal text-[var(--page-ink)]"
                       style={{ fontFamily: "var(--font-body)", fontWeight: 400, letterSpacing: 0, marginBottom: 0 }}
                     >
                       <input
@@ -137,7 +142,7 @@ export function RsvpDialog({ open, onClose }: Props) {
                         value={value}
                         checked={attending === value}
                         onChange={() => setAttending(value)}
-                        className="h-4 w-4 accent-[var(--color-khaki-deep)]"
+                        className="h-5 w-5 shrink-0 accent-[var(--color-khaki-deep)]"
                       />
                       {label}
                     </label>
@@ -167,7 +172,7 @@ export function RsvpDialog({ open, onClose }: Props) {
               </div>
 
               <div className="mt-2 flex justify-center">
-                <button type="submit" className="btn-ink" disabled={sending}>
+                <button type="submit" className="btn-ink w-full sm:w-auto" disabled={sending}>
                   {sending ? "Envoi…" : live ? "Envoyer ma réponse" : "Essayer la démonstration"}
                 </button>
               </div>
