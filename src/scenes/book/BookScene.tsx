@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { wedding } from "../../config/wedding";
 import { asset, roman } from "../../lib/format";
 import { useBookLayout } from "../../lib/useBookLayout";
-import { RsvpDialog } from "../../components/RsvpDialog";
 import { Book } from "./Book";
 import { BookActionsContext } from "./BookContext";
 import { chapters, firstPageOfChapter, pages } from "./pages";
@@ -29,7 +28,6 @@ export function BookScene({ openAt }: Props) {
     lastT: number;
   } | null>(null);
   const [hintDone, setHintDone] = useState(false);
-  const [rsvpOpen, setRsvpOpen] = useState(false);
 
   // double page : la page de gauche peut être la page de garde (-1)
   const chapter = engine.opened ? pages[Math.max(0, engine.current)].chapter : 0;
@@ -64,7 +62,7 @@ export function BookScene({ openAt }: Props) {
   /* Clavier */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (rsvpOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "ArrowRight" || e.key === "PageDown") engine.next();
@@ -76,7 +74,7 @@ export function BookScene({ openAt }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [engine, rsvpOpen]);
+  }, [engine]);
 
   /* Indication « glissez » sur téléphone : disparaît à la première page tournée. */
   useEffect(() => {
@@ -93,6 +91,8 @@ export function BookScene({ openAt }: Props) {
 
   const onPointerDown = (e: PointerEvent) => {
     if (gesture.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    // sélection de texte dans un champ du formulaire : ce n'est pas un geste de page
+    if ((e.target as HTMLElement).closest("input,textarea,select")) return;
     const g = { x: e.clientX, y: e.clientY, id: e.pointerId, dir: 0 as 1 | -1 | 0, progress: 0, vx: 0, lastX: e.clientX, lastT: e.timeStamp };
     gesture.current = g;
 
@@ -185,7 +185,6 @@ export function BookScene({ openAt }: Props) {
     () => ({
       goToChapter: (c: number) => engine.goTo(firstPageOfChapter(c)),
       next: engine.next,
-      openRsvp: () => setRsvpOpen(true),
     }),
     [engine],
   );
@@ -222,8 +221,6 @@ export function BookScene({ openAt }: Props) {
           {visibleLabel}
         </p>
       </motion.section>
-
-      <RsvpDialog open={rsvpOpen} onClose={() => setRsvpOpen(false)} />
     </BookActionsContext.Provider>
   );
 }

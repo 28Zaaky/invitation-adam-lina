@@ -62,11 +62,21 @@ const read = (): BookLayout => {
   return { spread, pageW, pageH, board: Math.max(5, Math.round(pageH * 0.012)), navH, topH, safeBottom, bleed, openShift };
 };
 
+/** Champ de saisie actif : le clavier du téléphone est ouvert. */
+const typing = () => {
+  const el = document.activeElement;
+  return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+};
+
 export function useBookLayout() {
   const [layout, setLayout] = useState(read);
   useEffect(() => {
     let raf = 0;
+    let width = window.innerWidth;
     const onResize = () => {
+      // le clavier qui s'ouvre réduit la hauteur visible : le livre ne doit pas se redimensionner
+      if (typing() && window.innerWidth === width) return;
+      width = window.innerWidth;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => setLayout(read()));
     };

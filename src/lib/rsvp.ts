@@ -1,10 +1,9 @@
 import { wedding } from "../config/wedding";
 
+/** Réponse d'une famille : qui sera présent, nom par nom. */
 export type RsvpAnswer = {
-  name: string;
-  attending: "oui" | "non";
-  guests: number;
-  message: string;
+  family: string;
+  guests: string[];
 };
 
 export type RsvpResult = { status: "demo" } | { status: "sent" } | { status: "error"; message: string };
@@ -12,7 +11,7 @@ export type RsvpResult = { status: "demo" } | { status: "sent" } | { status: "er
 export const rsvpIsLive = () => wedding.rsvp.provider !== "demo" && wedding.rsvp.endpoint.trim() !== "";
 
 /**
- * Envoi de la réponse. Aucun service n'est appelé en mode démonstration :
+ * Envoi de la réponse. Aucun service n'est appelé tant que rien n'est configuré :
  * on ne prétend jamais avoir enregistré une réponse.
  */
 export async function submitRsvp(answer: RsvpAnswer): Promise<RsvpResult> {
@@ -20,10 +19,9 @@ export async function submitRsvp(answer: RsvpAnswer): Promise<RsvpResult> {
 
   const { provider, endpoint } = wedding.rsvp;
   const payload = {
-    nom: answer.name,
-    presence: answer.attending === "oui" ? "Présent" : "Absent",
-    personnes: answer.attending === "oui" ? answer.guests : 0,
-    message: answer.message,
+    famille: answer.family,
+    nombre: String(answer.guests.length),
+    personnes: answer.guests.join("\n"),
   };
 
   try {
@@ -39,16 +37,9 @@ export async function submitRsvp(answer: RsvpAnswer): Promise<RsvpResult> {
 
     // Google Apps Script : le service ne renvoie pas d'en-têtes CORS,
     // la requête part en mode "no-cors" (réponse illisible mais bien reçue).
-    await fetch(endpoint, {
-      method: "POST",
-      mode: "no-cors",
-      body: new URLSearchParams(Object.entries(payload).map(([k, v]) => [k, String(v)])),
-    });
+    await fetch(endpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(payload) });
     return { status: "sent" };
   } catch (e) {
-    return {
-      status: "error",
-      message: e instanceof Error ? e.message : "Erreur réseau",
-    };
+    return { status: "error", message: e instanceof Error ? e.message : "Erreur réseau" };
   }
 }

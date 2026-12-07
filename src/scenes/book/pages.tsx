@@ -4,6 +4,7 @@ import { wedding } from "../../config/wedding";
 import { Fade, Inked, Words, useReveal } from "../../components/PageReveal";
 import { Corner, Divider, Monogram, Rosette, Sprig } from "../../components/Ornaments";
 import { Photo } from "../../components/Photo";
+import { RsvpForm } from "../../components/RsvpForm";
 import { asset, dateParts, formatTime, roman } from "../../lib/format";
 import { useBookActions } from "./BookContext";
 
@@ -139,21 +140,24 @@ function Childhood() {
 
 /* ── 2 · Le faire-part ────────────────────────────────────────────────── */
 function Invitation() {
-  const { openRsvp } = useBookActions();
   const d = dateParts(wedding.date);
   const gold = "text-[var(--color-gold)]";
   const rule = "border-[var(--color-gold)]/70";
   const moments = [wedding.ceremony, wedding.reception];
   return (
     <div className="page-inner" style={{ padding: "min(5cqi,4cqh)" }}>
-      <div className="relative flex flex-1 flex-col items-center justify-center px-[8%] py-[6%] text-center">
-        {/* bordure fine à double filet */}
-        <div aria-hidden className={`pointer-events-none absolute inset-0 border ${rule}`} />
-        <div aria-hidden className="pointer-events-none absolute inset-[5px] border border-[var(--color-khaki)]/35" />
-        <Corner className={`absolute left-[6px] top-[6px] w-[13%] ${gold}`} delay={0.1} />
-        <Corner className={`absolute right-[6px] top-[6px] w-[13%] ${gold}`} style={{ transform: "scaleX(-1)" }} delay={0.2} />
-        <Corner className={`absolute bottom-[6px] left-[6px] w-[13%] ${gold}`} style={{ transform: "scaleY(-1)" }} delay={0.3} />
-        <Corner className={`absolute bottom-[6px] right-[6px] w-[13%] ${gold}`} style={{ transform: "scale(-1)" }} delay={0.4} />
+      <div className="relative flex-1">
+        {/* bordure fine à double filet, fixe pendant que le contenu défile */}
+        <div aria-hidden className={`pointer-events-none absolute inset-0 z-[2] border ${rule}`} />
+        <div aria-hidden className="pointer-events-none absolute inset-[5px] z-[2] border border-[var(--color-khaki)]/35" />
+        <Corner className={`pointer-events-none absolute left-[6px] top-[6px] z-[2] w-[13%] ${gold}`} delay={0.1} />
+        <Corner className={`pointer-events-none absolute right-[6px] top-[6px] z-[2] w-[13%] ${gold}`} style={{ transform: "scaleX(-1)" }} delay={0.2} />
+        <Corner className={`pointer-events-none absolute bottom-[6px] left-[6px] z-[2] w-[13%] ${gold}`} style={{ transform: "scaleY(-1)" }} delay={0.3} />
+        <Corner className={`pointer-events-none absolute bottom-[6px] right-[6px] z-[2] w-[13%] ${gold}`} style={{ transform: "scale(-1)" }} delay={0.4} />
+
+        {/* le faire-part occupe la première vue ; le carton réponse suit, en faisant défiler */}
+        <div className="page-scroll invite-scroll absolute inset-[6px]">
+        <div className="flex min-h-full flex-col items-center justify-center px-[8%] py-[6%] text-center">
 
         {/* guirlande florale */}
         <div className="relative flex w-[58%] items-center justify-center text-[var(--color-khaki)]" aria-hidden>
@@ -208,15 +212,30 @@ function Invitation() {
         </div>
 
         <Fade delay={3.8} className="mt-[3.2cqh] flex flex-col items-center gap-[0.6cqh]">
-          <button type="button" className="btn-ink btn-compact" onClick={openRsvp}>
+          <a href="#carton-reponse" className="btn-ink btn-compact" onClick={toForm}>
             {T.invitation.rsvpCta}
-          </button>
+            <span aria-hidden>↓</span>
+          </a>
           <PdfLink />
         </Fade>
+        </div>
+        <Fade delay={4.2}>
+          <RsvpForm />
+        </Fade>
+        </div>
       </div>
     </div>
   );
 }
+
+/** Descend en douceur jusqu'au carton réponse, à l'intérieur de la page
+    (sans scrollIntoView, qui ferait aussi bouger le livre et la scène). */
+const toForm = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  e.preventDefault();
+  const box = e.currentTarget.closest<HTMLElement>(".invite-scroll");
+  const form = box?.querySelector<HTMLElement>("[data-rsvp]");
+  if (box && form) box.scrollTo({ top: form.offsetTop - 4, behavior: "smooth" });
+};
 
 /* ── Liste ordonnée des pages ─────────────────────────────────────────── */
 export type PageDef = { id: string; chapter: number; label: string; render: () => ReactNode };

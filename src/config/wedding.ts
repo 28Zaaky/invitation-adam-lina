@@ -41,14 +41,17 @@ export const wedding = {
 
   rsvp: {
     /**
-     * "demo"              → formulaire de démonstration, rien n'est envoyé.
-     * "formspree"         → envoi gratuit via formspree.io (voir README).
-     * "google-apps-script"→ envoi gratuit vers une feuille Google Sheets (voir README).
+     * Où partent les confirmations de présence :
+     * "google-apps-script" → une ligne par famille dans une feuille Google Sheets (recommandé, voir README).
+     * "formspree"          → par e-mail via formspree.io (voir README).
+     * "demo"               → rien n'est envoyé.
+     * Tant que `endpoint` est vide, le formulaire l'indique clairement et n'envoie rien.
      */
-    provider: "demo" as "demo" | "formspree" | "google-apps-script",
-    /** URL fournie par Formspree ou par Google Apps Script. */
+    provider: "google-apps-script" as "demo" | "formspree" | "google-apps-script",
+    /** URL de l'application Web Google Apps Script (ou du formulaire Formspree). */
     endpoint: "",
-    maxGuests: 6,
+    /** Nombre maximum de personnes par famille. */
+    maxGuests: 12,
   },
 
   /* ── Textes ───────────────────────────────────────────────────────────── */
@@ -73,6 +76,17 @@ export const wedding = {
       title: "Il était une fois…",
       continues: "Et l'histoire continue…",
       text: "Suivez-nous pour écrire la suite, à l'occasion de notre mariage.",
+    },
+    rsvp: {
+      title: "Confirmation de présence",
+      intro:
+        "Nous vous remercions de confirmer votre présence en remplissant le formulaire ci-dessous. Merci d'indiquer le nombre ainsi que les prénoms exacts de chaque personne présente par famille, afin de nous faciliter au mieux l'organisation.",
+      family: "Nom de famille",
+      count: "Nombre de personnes présentes",
+      person: "Personne",
+      personPlaceholder: "Prénom et nom",
+      submit: "Confirmer notre présence",
+      thanks: "Merci ! Votre réponse a bien été transmise.",
     },
     invitation: {
       chapter: "Le faire-part",

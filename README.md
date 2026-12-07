@@ -4,8 +4,8 @@ Un mini-site qui se découvre comme un ancien livre de contes : l'invité brise 
 enveloppe, lit une lettre, puis feuillette le livre de votre histoire jusqu'au faire-part.
 
 **Déroulé** : enveloppe et sceau de cire → lettre d'accueil qui se déplie → couverture du livre
-(initiales et prénoms) → sommaire → *Il était une fois…* avec la photo d'enfance des mariés → le faire-part
-et la réponse à l'invitation.
+(initiales et prénoms) → sommaire → *Il était une fois…* avec la photo d'enfance des mariés → le faire-part,
+suivi du carton réponse.
 
 Le site est entièrement statique : pas de serveur, pas de base de données, pas d'abonnement.
 Il se publie gratuitement sur GitHub Pages.
@@ -106,46 +106,30 @@ Conseils :
 
 ## 4. Recevoir les réponses des invités
 
-Tant que rien n'est configuré, le bouton « Confirmer ma présence » du faire-part ouvre un **formulaire de
-démonstration** : il est clairement signalé comme tel et **n'envoie ni n'enregistre aucune
-réponse**.
+Sous le faire-part (dernière page), chaque famille remplit le **carton réponse** : nom de famille,
+nombre de personnes présentes, puis le prénom et le nom de chacune. Le bouton « Confirmer ma
+présence » du faire-part descend directement jusqu'au formulaire.
 
-Pour recevoir réellement les réponses, deux solutions gratuites, sans carte bancaire :
+Tant qu'aucun service n'est relié, le formulaire l'indique clairement et **n'envoie ni
+n'enregistre aucune réponse**.
 
-### Option A — Formspree (le plus simple, réponses par e-mail)
+### Solution conseillée : Google Sheets (gratuit, illimité, une ligne par famille)
 
-1. Créez un compte sur [formspree.io](https://formspree.io) (offre gratuite : 50 réponses par mois).
-2. Créez un formulaire (« New form ») et copiez son adresse, du type
-   `https://formspree.io/f/abcdwxyz`.
-3. Dans `src/config/wedding.ts` :
+Résultat : une feuille avec les colonnes `Date | Famille | Nombre | Personnes présentes`,
+puis une colonne par personne. Le total des invités se calcule d'un coup (`=SOMME(C:C)`).
 
-   ```ts
-   rsvp: {
-     provider: "formspree",
-     endpoint: "https://formspree.io/f/abcdwxyz",
-     ...
-   }
-   ```
+1. Avec le compte Google des mariés, créez une feuille vide sur [sheets.new](https://sheets.new),
+   par exemple « Confirmations mariage ».
+2. Menu **Extensions → Apps Script**. Effacez le contenu et collez celui du fichier
+   [`scripts/google-sheets-rsvp.gs`](scripts/google-sheets-rsvp.gs). Enregistrez (icône disquette).
+3. **Déployer → Nouveau déploiement** → roue dentée → **Application Web**.
+   - Exécuter en tant que : **moi**
+   - Qui a accès : **tout le monde**
 
-Chaque réponse arrive par e-mail et reste consultable sur Formspree.
-
-### Option B — Google Sheets (illimité, réponses dans un tableau)
-
-1. Créez une feuille Google Sheets. En première ligne : `Date | Nom | Présence | Personnes | Message`.
-2. Menu **Extensions → Apps Script**, remplacez le contenu par :
-
-   ```js
-   function doPost(e) {
-     const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-     const p = e.parameter;
-     sheet.appendRow([new Date(), p.nom, p.presence, p.personnes, p.message]);
-     return ContentService.createTextOutput("ok");
-   }
-   ```
-
-3. **Déployer → Nouveau déploiement → Application Web**. « Exécuter en tant que : moi »,
-   « Qui a accès : tout le monde ». Autorisez l'accès, puis copiez l'URL de l'application Web.
-4. Dans `src/config/wedding.ts` :
+   Cliquez sur **Déployer**, autorisez l'accès (Google affiche un avertissement « application
+   non validée » : *Paramètres avancés → Accéder au projet*, c'est votre propre script).
+4. Copiez l'**URL de l'application Web** (elle se termine par `/exec`) et collez-la dans
+   `src/config/wedding.ts` :
 
    ```ts
    rsvp: {
@@ -155,9 +139,17 @@ Chaque réponse arrive par e-mail et reste consultable sur Formspree.
    }
    ```
 
-Faites un essai vous-même après la mise en ligne pour vérifier qu'une ligne apparaît dans la feuille.
+5. Republiez le site, puis envoyez une réponse d'essai : une ligne doit apparaître dans la feuille
+   (supprimez-la ensuite).
 
----
+Si vous modifiez plus tard le script, refaites **Déployer → Gérer les déploiements → modifier →
+Nouvelle version** : l'URL reste la même.
+
+### Autre solution : Formspree (réponses par e-mail)
+
+1. Créez un compte sur [formspree.io](https://formspree.io) (gratuit : 50 réponses par mois).
+2. Créez un formulaire et copiez son adresse (`https://formspree.io/f/abcdwxyz`).
+3. Dans `wedding.ts` : `provider: "formspree"` et `endpoint: "https://formspree.io/f/abcdwxyz"`.
 
 ## 5. Publier gratuitement sur GitHub Pages
 
