@@ -184,7 +184,9 @@ function Invitation() {
               className={`flex flex-col items-center px-[6%] ${i ? `border-l ${rule}` : ""}`}
             >
               <span className="t-caps text-[length:max(11px,min(2.6cqi,1.85cqh))] text-[var(--color-gold-deep)]">{m.label}</span>
-              <span className="t-body-s mt-[0.5em] leading-[1.3]" style={{ textWrap: "balance" }}>
+              {/* le lieu occupe la place libre : les heures des deux colonnes restent alignées,
+                  même si un lieu tient sur deux lignes et l'autre sur une */}
+              <span className="t-body-s mt-[0.5em] flex flex-1 items-center leading-[1.3]" style={{ textWrap: "balance" }}>
                 {m.place}
               </span>
               <span className="mt-[0.4em] font-display text-[length:max(17px,min(5.4cqi,3.8cqh))] font-medium leading-none text-[var(--color-khaki-deep)]">
