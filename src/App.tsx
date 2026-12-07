@@ -4,7 +4,7 @@ import { Monogram } from "./components/Ornaments";
 import { Particles } from "./components/Particles";
 import { EnvelopeScene } from "./scenes/EnvelopeScene";
 import { BookScene } from "./scenes/book/BookScene";
-import { firstPageOfChapter } from "./scenes/book/pages";
+import { pages } from "./scenes/book/pages";
 
 type Scene = "loading" | "envelope" | "book";
 
@@ -52,7 +52,7 @@ export default function App() {
             key="envelope"
             onOpenBook={() => setScene("book")}
             onSkip={() => {
-              setOpenAt(firstPageOfChapter(1));
+              setOpenAt(pages.length - 1);
               setScene("book");
             }}
           />

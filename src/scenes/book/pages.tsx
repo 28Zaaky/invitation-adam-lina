@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { wedding } from "../../config/wedding";
 import { Fade, Inked, Words, useReveal } from "../../components/PageReveal";
-import { Corner, Divider, Rosette, Sprig } from "../../components/Ornaments";
+import { Corner, Divider, Monogram, Rosette, Sprig } from "../../components/Ornaments";
 import { Photo } from "../../components/Photo";
 import { dateParts, formatTime, roman } from "../../lib/format";
+import { useBookActions } from "./BookContext";
 
 const { texts: T, photos, couple } = wedding;
 const names = `${couple.partner1} & ${couple.partner2}`;
@@ -12,13 +13,15 @@ const names = `${couple.partner1} & ${couple.partner2}`;
 export type Chapter = { title: string; light: number };
 
 export const chapters: Chapter[] = [
+  { title: T.contents.title, light: 0.6 },
   { title: T.childhood.chapter, light: 0.7 },
   { title: T.invitation.chapter, light: 0.9 },
 ];
 
 /* ── Cadre commun : folio en pied de page ─────────────────────────────── */
 function Frame({ index, children, className }: { index: number; children: ReactNode; className?: string }) {
-  const left = index % 2 === 0;
+  // la page 0 est une page de droite (face à la page de garde)
+  const left = index % 2 === 1;
   return (
     <div className="page-inner">
       <div className={`relative flex min-h-0 flex-1 flex-col ${className ?? ""}`}>{children}</div>
@@ -29,11 +32,51 @@ function Frame({ index, children, className }: { index: number; children: ReactN
   );
 }
 
-/* ── 0 · Il était une fois : la photo d'enfance ───────────────────────── */
+/* ── 0 · Sommaire ─────────────────────────────────────────────────────── */
+function Contents() {
+  const { goToChapter, next } = useBookActions();
+  return (
+    <Frame index={0} className="items-center justify-center text-center">
+      <Monogram size="min(44cqi, 24cqh)" delay={0.1} />
+      <h2 className="m-0 mt-[3cqh] font-normal">
+        <Inked className="t-script-l text-[var(--color-khaki-deep)]" delay={0.9} duration={1.8}>
+          {T.contents.title}
+        </Inked>
+      </h2>
+      <Divider className="mt-[1.5cqh] w-[36%] text-[var(--color-gold)]" delay={1.6} />
+      <ol className="m-0 mt-[4cqh] w-full list-none p-0 text-left">
+        {chapters.slice(1).map((c, i) => (
+          <Fade as="li" key={c.title} delay={2 + i * 0.35}>
+            <button
+              type="button"
+              onClick={() => goToChapter(i + 1)}
+              className="t-body flex w-full items-baseline gap-2 py-[1cqh] text-left transition-colors hover:text-[var(--color-gold-deep)]"
+              style={{ minHeight: 44 }}
+            >
+              <span className="w-[2em] shrink-0 font-display italic text-[var(--color-gold-deep)]">
+                {roman(i + 1).toUpperCase()}.
+              </span>
+              <span className="shrink-0">{c.title}</span>
+              <span className="mx-1 flex-1 translate-y-[-0.25em] border-b border-dotted border-[var(--color-gold)]" />
+              <span className="t-folio shrink-0">{roman(firstPageOfChapter(i + 1) + 1)}</span>
+            </button>
+          </Fade>
+        ))}
+      </ol>
+      <Fade delay={3} className="mt-[6cqh]">
+        <button type="button" className="btn-ink" onClick={next}>
+          {T.contents.turn}
+        </button>
+      </Fade>
+    </Frame>
+  );
+}
+
+/* ── 1 · Il était une fois : la photo d'enfance ───────────────────────── */
 function Childhood() {
   const r = useReveal();
   return (
-    <Frame index={0} className="items-center text-center">
+    <Frame index={1} className="items-center text-center">
       <Corner className="absolute left-0 top-0 w-[15%] text-[var(--color-gold)]" delay={0.1} />
       <Corner
         className="absolute bottom-0 right-0 w-[15%] text-[var(--color-gold)]"
@@ -83,7 +126,7 @@ function Childhood() {
   );
 }
 
-/* ── 1 · Le faire-part ────────────────────────────────────────────────── */
+/* ── 2 · Le faire-part ────────────────────────────────────────────────── */
 function Invitation() {
   const d = dateParts(wedding.date);
   const gold = "text-[var(--color-gold)]";
@@ -162,8 +205,9 @@ function Invitation() {
 export type PageDef = { id: string; chapter: number; label: string; render: () => ReactNode };
 
 export const pages: PageDef[] = [
-  { id: "il-etait-une-fois", chapter: 0, label: `Il était une fois ${names}`, render: () => <Childhood /> },
-  { id: "faire-part", chapter: 1, label: "Le faire-part", render: () => <Invitation /> },
+  { id: "sommaire", chapter: 0, label: "Sommaire", render: () => <Contents /> },
+  { id: "il-etait-une-fois", chapter: 1, label: `Il était une fois ${names}`, render: () => <Childhood /> },
+  { id: "faire-part", chapter: 2, label: "Le faire-part", render: () => <Invitation /> },
 ];
 
 export const firstPageOfChapter = (chapter: number) => pages.findIndex((p) => p.chapter === chapter);

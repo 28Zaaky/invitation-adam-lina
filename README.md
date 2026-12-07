@@ -4,7 +4,7 @@ Un mini-site qui se découvre comme un ancien livre de contes : l'invité brise 
 enveloppe, lit une lettre, puis feuillette le livre de votre histoire jusqu'au faire-part.
 
 **Déroulé** : enveloppe et sceau de cire → lettre d'accueil qui se déplie → couverture du livre
-(initiales et prénoms) → *Il était une fois…* avec la photo d'enfance des mariés → le faire-part.
+(initiales et prénoms) → sommaire → *Il était une fois…* avec la photo d'enfance des mariés → le faire-part.
 
 Le site est entièrement statique : pas de serveur, pas de base de données, pas d'abonnement.
 Il se publie gratuitement sur GitHub Pages.
@@ -57,7 +57,7 @@ Aucun autre fichier n'est à toucher pour changer les informations du mariage.
 | La date | `date: "2027-04-01"` (format année-mois-jour). Le jour de la semaine est calculé automatiquement. |
 | La mairie | bloc `ceremony` : intitulé, lieu et heure (`"12:00"` s'affiche « 12 h 00 »). |
 | La réception | bloc `reception` : intitulé, lieu et heure. |
-| Tous les textes | bloc `texts` : enveloppe, lettre, page « Il était une fois », faire-part. |
+| Tous les textes | bloc `texts` : enveloppe, lettre, sommaire, page « Il était une fois », faire-part. |
 
 Gardez les guillemets autour des textes. Pour une apostrophe à l'intérieur d'un texte,
 écrivez-la simplement (`"Aujourd'hui"`), elle ne pose pas de problème.
@@ -72,11 +72,8 @@ les prénoms y sont aussi écrits.
 
 ## 3. Remplacer les photographies
 
-La photo est dans le dossier **`public/photos/`**. Le visuel actuel est un tirage d'archives
-libre de droits (voir `public/photos/CREDITS.md`) : **il ne représente pas les mariés**.
-
-La méthode la plus simple : **remplacez le fichier par votre photo, en gardant exactement
-le même nom.**
+La photo est dans le dossier **`public/photos/`**. Pour la changer, **remplacez le fichier
+en gardant exactement le même nom.**
 
 | Fichier | Où il apparaît | Format conseillé |
 |---|---|---|
@@ -92,11 +89,9 @@ Conseils :
 - **Cadrage** : si un visage est coupé, ajustez `position` dans `wedding.ts`. Le premier nombre
   déplace l'image horizontalement, le second verticalement : `"50% 20%"` montre davantage le
   haut de la photo.
-- **Teinte** : les photos de démonstration ont reçu un traitement sépia. Vos photos en couleur
-  s'affichent telles quelles. Pour leur donner le même aspect « tirage ancien » :
-  nommez votre fichier comme dans le tableau (en `.jpg` ou `.png`), placez-les dans un dossier,
-  puis lancez `npm run photos -- chemin/du/dossier` (nécessite Python et Pillow). Les versions
-  teintées sont écrites dans `public/photos/` en `.webp`.
+- **Teinte** : une photo en couleur s'affiche telle quelle. Pour un aspect « tirage ancien »
+  (sépia), placez-la dans un dossier sous le nom du tableau puis lancez
+  `npm run photos -- chemin/du/dossier` (nécessite Python et Pillow).
 - Si une photo est introuvable, le livre affiche un médaillon « Photographie à venir » à la place,
   jamais une image cassée.
 
@@ -157,9 +152,9 @@ ou `git add . && git commit -m "…" && git push`). Le site se met à jour tout 
 
 ## 5. Navigation et accessibilité
 
-- **Tourner la page** (téléphone) : glissement horizontal du doigt, toucher le bord de la page,
-  flèches sous le livre, ou touches ← → du clavier. Sur ordinateur, les deux pages tiennent sur
-  une seule double page : le livre s'ouvre et tout est visible.
+- **Tourner les pages** : flèches sous le livre, clic sur la page (ordinateur), glissement
+  horizontal du doigt ou toucher le bord de la page (téléphone), touches ← → du clavier.
+- **Aller à une page** : le sommaire, ou les petits traits sous le livre.
 - **Passer l'introduction** : le lien « Accéder directement à l'invitation » sous l'enveloppe
   ouvre le livre directement sur le faire-part.
 - **Animations réduites** : si l'appareil demande moins d'animations (réglage d'accessibilité
@@ -181,7 +176,7 @@ public/photos/              les photographies (à remplacer)
 src/config/wedding.ts       ★ toutes les informations modifiables
 src/scenes/EnvelopeScene.tsx   enveloppe, sceau, lettre
 src/scenes/book/            le livre
-  pages.tsx                 contenu et mise en page des 2 pages
+  pages.tsx                 contenu et mise en page des 3 pages
   Book.tsx                  reliure, couverture, rotation des feuilles en 3D
   useBookEngine.ts          mécanique (page courante, animation)
   BookScene.tsx             navigation, clavier, glissement

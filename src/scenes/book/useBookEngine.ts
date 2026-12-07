@@ -10,8 +10,8 @@ const EASE_COVER: [number, number, number, number] = [0.55, 0, 0.25, 1];
 
 /**
  * Mécanique du livre : position courante, feuille en mouvement, angle animé.
- * `pos` est l'index de la première page visible ; en double page, il est
- * ramené au numéro pair (page de gauche).
+ * `pos` est l'index de la première page visible. En double page, la page 0
+ * est à droite, face à la page de garde : la page de gauche est donc -1, 1, 3…
  */
 /** `openAt` : livre déjà ouvert sur cette page (accès direct à l'invitation). */
 export function useBookEngine(spread: boolean, total: number, openAt?: number) {
@@ -31,8 +31,9 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
     settledAt.current = performance.now();
   };
 
-  const norm = useCallback((p: number) => (spread ? p - (p % 2) : p), [spread]);
+  const norm = useCallback((p: number) => (spread ? p - ((p + 1) % 2) : p), [spread]);
   const current = norm(pos);
+  const first = norm(0);
   const last = norm(total - 1);
   const step = spread ? 2 : 1;
 
@@ -55,7 +56,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
 
   const goTo = useCallback(
     (raw: number) => {
-      const target = Math.min(Math.max(norm(raw), 0), last);
+      const target = Math.min(Math.max(norm(raw), first), last);
       if (!opened) return open(target);
       if (locked() || target === current) return;
       busy.current = true;
@@ -73,7 +74,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
         settle();
       });
     },
-    [norm, last, opened, open, current, angle, reduced, spread],
+    [norm, first, last, opened, open, current, angle, reduced, spread],
   );
 
   /* ── Page tournée au doigt (page simple, téléphone) ──────────────────
@@ -95,14 +96,14 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
         return true;
       }
       const to = current + dir * step;
-      if (to < 0 || to > last) return false;
+      if (to < first || to > last) return false;
       busy.current = true;
       drag.current = { dir, to, cover: false };
       setFlip({ kind: "page", dir, from: current, to });
       angle.set(dir === 1 ? 0 : -180);
       return true;
     },
-    [opened, current, step, last, angle],
+    [opened, current, step, first, last, angle],
   );
 
   /** progress : 0 (page à plat) → 1 (page entièrement tournée). */
@@ -173,7 +174,7 @@ export function useBookEngine(spread: boolean, total: number, openAt?: number) {
     dragTo,
     endDrag,
     justDragged,
-    canPrev: opened && current > 0,
+    canPrev: opened && current > first,
     canNext: !opened || current < last,
     last,
   };

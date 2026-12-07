@@ -27,7 +27,10 @@ function PageSurface({
   return (
     <div className={`paper page page-age ${gutter}`}>
       {index !== null && pages[index] && (
-        <RevealProvider value={{ play, instant, after: side === "right" ? 1.5 : 0 }}>{pages[index].render()}</RevealProvider>
+        // page de droite : s'écrit après celle de gauche (sauf face à la page de garde)
+        <RevealProvider value={{ play, instant, after: side === "right" && index > 0 ? 1.5 : 0 }}>
+          {pages[index].render()}
+        </RevealProvider>
       )}
     </div>
   );

@@ -15,7 +15,7 @@ export const wedding = {
    * true  → affiche la mention « photographie de démonstration »
    * false → à passer quand la vraie photo est en place.
    */
-  isDemo: true,
+  isDemo: false,
 
   couple: {
     partner1: P1,
@@ -52,8 +52,12 @@ export const wedding = {
       signature: `${P1} & ${P2}`,
       cta: "Ouvrir le livre",
     },
+    contents: {
+      title: "Sommaire",
+      turn: "Tournez la page",
+    },
     childhood: {
-      chapter: "Il était une fois",
+      chapter: "Notre histoire",
       title: "Il était une fois…",
       continues: "Et l'histoire continue…",
       text: "Suivez-nous pour écrire la suite, à l'occasion de notre mariage.",
@@ -73,14 +77,13 @@ export const wedding = {
   photos: {
     childhood: {
       src: "photos/enfance.webp",
-      alt: `${P1} et ${P2} enfants`,
+      alt: `${P2} et ${P1} enfants`,
       position: "50% 30%",
     },
   },
 
   /** Mention affichée tant que isDemo vaut true. */
-  demoNotice:
-    "Prototype : la photographie est un tirage d'archives du domaine public, elle ne représente pas les mariés.",
+  demoNotice: "Prototype : la photographie est une image de démonstration.",
 };
 
 export type Wedding = typeof wedding;

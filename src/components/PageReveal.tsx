@@ -51,7 +51,7 @@ type FadeProps = {
   delay?: number;
   y?: number;
   className?: string;
-  as?: "div" | "p" | "span" | "h2" | "h3";
+  as?: "div" | "p" | "span" | "h2" | "h3" | "li";
 };
 
 /** Apparition douce (opacité + léger déplacement). */

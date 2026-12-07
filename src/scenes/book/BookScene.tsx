@@ -4,6 +4,7 @@ import { wedding } from "../../config/wedding";
 import { asset, roman } from "../../lib/format";
 import { useBookLayout } from "../../lib/useBookLayout";
 import { Book } from "./Book";
+import { BookActionsContext } from "./BookContext";
 import { chapters, firstPageOfChapter, pages } from "./pages";
 import { useBookEngine } from "./useBookEngine";
 
@@ -28,7 +29,8 @@ export function BookScene({ openAt }: Props) {
   } | null>(null);
   const [hintDone, setHintDone] = useState(false);
 
-  const chapter = engine.opened ? pages[engine.current].chapter : 0;
+  // double page : la page de gauche peut être la page de garde (-1)
+  const chapter = engine.opened ? pages[Math.max(0, engine.current)].chapter : 0;
   const pointerTilt = useMemo(
     () => layout.spread && !reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches,
     [layout.spread, reduced],
@@ -172,47 +174,49 @@ export function BookScene({ openAt }: Props) {
 
   const visibleLabel = engine.opened
     ? pages
-        .slice(engine.current, engine.current + (layout.spread ? 2 : 1))
+        .slice(Math.max(0, engine.current), engine.current + (layout.spread ? 2 : 1))
         .map((p) => p.label)
         .join(" · ")
     : "Couverture du livre";
 
-  return (
-    <motion.section
-      aria-label="Le livre de notre histoire"
-      className="absolute inset-0 flex flex-col items-center"
-      style={{ paddingTop: layout.topH, touchAction: "none" }}
-      onPointerDown={onPointerDown}
-      onWheel={onWheel}
-    >
-      <div className="flex w-full flex-1 items-center justify-center">
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: 60, scale: 0.94, rotateX: 18 }}
-          animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
-          style={{ transformPerspective: 1600 }}
-        >
-          <Book layout={layout} engine={engine} pointerTilt={pointerTilt} />
-        </motion.div>
-      </div>
+  const actions = useMemo(
+    () => ({ goToChapter: (c: number) => engine.goTo(firstPageOfChapter(c)), next: engine.next }),
+    [engine],
+  );
 
-      {/* ordinateur : les deux pages tiennent sur une seule double page, pas de navigation */}
-      {layout.spread ? (
-        <div aria-hidden style={{ height: layout.navH }} />
-      ) : (
+  return (
+    <BookActionsContext.Provider value={actions}>
+      <motion.section
+        aria-label="Le livre de notre histoire"
+        className="absolute inset-0 flex flex-col items-center"
+        style={{ paddingTop: layout.topH, touchAction: "none" }}
+        onPointerDown={onPointerDown}
+        onWheel={onWheel}
+      >
+        <div className="flex w-full flex-1 items-center justify-center">
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 60, scale: 0.94, rotateX: 18 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+            transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformPerspective: 1600 }}
+          >
+            <Book layout={layout} engine={engine} pointerTilt={pointerTilt} />
+          </motion.div>
+        </div>
+
         <BookNav
           engine={engine}
           chapter={chapter}
           navH={layout.navH}
           safeBottom={layout.safeBottom}
-          hint={!engine.opened ? "Glissez pour ouvrir le livre" : !hintDone ? "Glissez pour tourner la page" : null}
+          hint={layout.spread ? null : !engine.opened ? "Glissez pour ouvrir le livre" : !hintDone ? "Glissez pour tourner la page" : null}
         />
-      )}
 
-      <p className="sr-only" aria-live="polite">
-        {visibleLabel}
-      </p>
-    </motion.section>
+        <p className="sr-only" aria-live="polite">
+          {visibleLabel}
+        </p>
+      </motion.section>
+    </BookActionsContext.Provider>
   );
 }
 
@@ -270,10 +274,15 @@ function BookNav({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
           >
-            <span className="not-italic tracking-[0.18em] text-[0.72rem] uppercase opacity-70">
-              {roman(chapter + 1).toUpperCase()}
-            </span>
-            <span className="mx-2 opacity-40">·</span>
+            {/* le sommaire n'est pas numéroté : I, II comme dans la table */}
+            {chapter > 0 && (
+              <>
+                <span className="not-italic tracking-[0.18em] text-[0.72rem] uppercase opacity-70">
+                  {roman(chapter).toUpperCase()}
+                </span>
+                <span className="mx-2 opacity-40">·</span>
+              </>
+            )}
             {chapters[chapter].title}
           </motion.p>
         )}
@@ -283,7 +292,7 @@ function BookNav({
               <button
                 type="button"
                 onClick={() => engine.goTo(firstPageOfChapter(i))}
-                aria-label={`Chapitre ${i + 1} : ${c.title}`}
+                aria-label={c.title}
                 aria-current={i === chapter ? "step" : undefined}
                 className="group flex h-8 items-center px-0.5"
               >
